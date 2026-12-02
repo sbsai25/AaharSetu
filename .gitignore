@@ -1,4 +1,5 @@
 venv/
+person2_ai/venv/
 __pycache__/
 *.pyc
 .env
