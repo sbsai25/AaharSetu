@@ -1,0 +1,6 @@
+fastapi>=0.165
+uvicorn[standard]>=0.55
+sqlmodel>=0.0.50
+python-dotenv>=1.2
+httpx>=0.29
+pytest>=9.2

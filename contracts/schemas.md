@@ -1,0 +1,179 @@
+# AaharSetu – shared contracts (v1, 3 Dec 2026)
+
+Everyone codes against this file. **Change it only by pull request, and tell the group.**
+The same shapes exist in code in `backend/app/schemas.py` (shared objects) and `backend/app/models.py` (database tables).
+
+Conventions
+- Weights are **grams** (`qty_g`), money is **rupees** as a number (`80.0`), dates are `YYYY-MM-DD`.
+- Every request from the app sends the header `X-Demo-User: lakshmi` (no real login in the prototype).
+- Every response from a pretend outside service includes `"mock": true`. The screen shows a MOCK badge for it.
+- Kannada text fields end in `_kn`.
+
+---
+
+## 1. Objects
+
+### Maker
+```json
+{ "id": 1, "handle": "lakshmi", "name": "Lakshmi", "language": "kn", "district": "Tumakuru",
+  "phone": "+91 90000 00001", "address": "…", "fssai_no": null }
+```
+`fssai_no` is `null` until the registration step in the demo succeeds.
+
+### Product
+```json
+{ "id": 1, "maker_id": 1, "name": "Chutney Pudi", "name_kn": "ಚಟ್ನಿ ಪುಡಿ", "code_prefix": "CP",
+  "category": "dry_chutney_powder", "pack_size_g": 250, "current_price": 80.0,
+  "shelf_life_days": 90, "shelf_life_basis": "category_default", "costing_inputs": { … } }
+```
+
+### Recipe  (one row per version; editing creates a new version)
+```json
+{ "id": 1, "product_id": 1, "version": 1, "yield_g": 1000, "confirmed": false,
+  "ingredients": [
+    { "name": "asafoetida (compounded hing)", "name_kn": "ಇಂಗು", "qty_g": 5,
+      "sub_ingredients": ["asafoetida resin", "wheat flour", "gum arabic"],
+      "confidence": 0.62, "allergen_status": null }
+  ] }
+```
+- `confidence` (0–1): how sure the voice extraction was. Below **0.75** → highlight on the confirm card and ask her.
+- `qty_g: null` means **she didn't say** → the agent must ask a follow-up question. Never guess.
+- `allergen_status`:
+  - `null` – not checked yet
+  - `"known"` – found in the allergen database (P4)
+  - `"unknown"` – **not** in the database → the final label is **blocked**
+  - `"confirmed"` – she answered the allergen yes/no questions for it
+
+### RuleFlag  (made by P4's rules engine)
+```json
+{ "rule_id": "FSSAI-LBL-ALLERGEN-01", "severity": "error", "message_en": "Hing contains wheat flour, so gluten must be declared.",
+  "message_kn": "…", "citation": "FSS (Labelling & Display) Regulations 2020, …", "effective_from": "2022-07-01",
+  "suggested_fix": "Add 'Contains: gluten (wheat)' to the label.", "rule_pack_version": "fssai_labelling_2020@1" }
+```
+`severity`: `"error"` (blocks the label) | `"warning"` | `"info"` | `"upcoming"` (a future rule, e.g. 1 July 2027).
+
+### Label  (made by P4's label builder)
+```json
+{ "product_name": "Chutney Pudi", "ingredients_desc_order": ["roasted gram", "groundnut", "…"],
+  "allergens": ["peanut", "gluten (wheat)"], "veg_mark": true, "net_qty": "250 g",
+  "batch_no": "CP14-7KQ2", "mfg_date": "2026-12-09", "best_before": "2027-03-09",
+  "mrp": 110.0, "unit_sale_price": "₹44.00 per 100 g", "fssai_no": null, "packer_address": "…",
+  "nutrition_per_100g": { "energy_kcal": 0, "protein_g": 0, "…": 0, "basis": "estimated (IFCT)" },
+  "flags": [ /* RuleFlag */ ] }
+```
+
+### CostBreakdown  (made by P4's costing engine)
+```json
+{ "ingredients": 46.5, "packaging": 6.0, "fuel": 4.0, "labour": 31.0, "wastage_pct": 8.0,
+  "cost_per_pack": 92.0, "suggested_price": 110.0, "current_price": 80.0,
+  "price_dates": { "groundnut": "2026-11-25" }, "stale_prices": [] }
+```
+`stale_prices`: ingredient names whose price is older than 30 days → remind her to update.
+
+### IngredientPrice  *(new 3 Dec)*
+```json
+{ "id": 1, "maker_id": 1, "name": "groundnut", "price_per_kg": 140.0, "source": "maker", "as_of": "2026-11-25" }
+```
+`source`: `"maker"` (what she paid – used for costing) | `"reference"` (public data – used only for "price went up" alerts).
+
+### Batch
+```json
+{ "id": 3, "product_id": 1, "batch_no": 13, "code": "CP13-R9WX", "made_on": "2026-11-20", "packs": 24,
+  "best_before": "2027-02-18", "status": "active", "void_reason": null }
+```
+- `batch_no` is **assigned by the system** (next number for that product). She never says it.
+- `code` is what's printed on the sticker and in the QR link. It can also be typed on the public page.
+- `status`: `"active"` | `"recalled"` | `"void"` (logged by mistake; kept, never deleted).
+
+### Order
+```json
+{ "id": 1, "batch_id": 3, "buyer_name": "…", "buyer_phone": "+91 …", "channel": "ondc", "packs": 2, "ordered_on": "2026-11-23" }
+```
+`channel`: `"ondc"` | `"whatsapp"` | `"retailer"` | `"fair"`. Fair buyers usually have no phone.
+
+### OutboxMessage  *(new 3 Dec)*
+```json
+{ "id": 1, "idempotency_key": "recall:3:order:1", "batch_id": 3, "channel": "whatsapp",
+  "to_name": "…", "to_phone": "+91 …", "text": "…", "status": "pending", "attempts": 0 }
+```
+`status`: `"pending"` | `"sent"` | `"failed"`. The same `idempotency_key` is never sent twice.
+
+### AgentCase
+```json
+{ "id": 1, "maker_id": 1, "state": "ONBOARDING", "plan": ["register", "label", "cost", "batch", "list"],
+  "pending_approval_id": null, "retries": 0,
+  "history": [ { "at": "2026-12-09T10:01:00Z", "kind": "tool_call", "text": "Submitting FSSAI form", "ok": false } ] }
+```
+Saved to the database **after every step**, so it resumes after a crash.
+States: `ONBOARDING → RECIPE_CAPTURED → RECIPE_CONFIRMED → REG_DRAFTED → REG_SUBMITTING → REGISTERED → LABEL_CHECKED → COSTED → BATCH_LOGGED → LISTING_DRAFTED → LISTED`, and from any later state `RECALL_DRAFTED → RECALL_SENT`.
+History `kind`: `"plan"` | `"tool_call"` | `"retry"` | `"approval_requested"` | `"approved"` | `"rejected"` | `"message"`.
+
+### Approval
+```json
+{ "id": 1, "case_id": 1, "kind": "label", "payload": { … }, "status": "pending" }
+```
+`kind`: `"submission"` | `"label"` | `"price"` | `"listing"` | `"recall"`. `status`: `"pending"` | `"approved"` | `"changed"` | `"cancelled"`.
+
+---
+
+## 2. HTTP API (P3 builds, P1 calls)
+
+Base URL in development: `http://localhost:8000`. Interactive docs: `http://localhost:8000/docs`.
+
+| Method and path | What it does | Ready |
+|---|---|---|
+| `GET /health` | Server is up | Day 1 |
+| `GET /me` | The current maker | Day 1 |
+| `GET /products` · `GET /products/{id}` | Her products | Day 1 |
+| `GET /products/{id}/recipe` | Latest recipe version | Day 1 |
+| `PUT /products/{id}/recipe` | Save a new recipe version `{ingredients, yield_g}` | Day 1 |
+| `GET /prices` · `PUT /prices/{name}` | Her ingredient prices `{price_per_kg}` (dated today) | Day 1 |
+| `GET /batches?product_id=` | Batches, newest first | Day 1 |
+| `POST /batches` | Log a batch `{product_id, packs, made_on?, confirm_duplicate?}`. **409** with `possible_duplicate` if one exists for the same product and day | Day 1 |
+| `POST /batches/{id}/void` | Mark a mistaken batch void `{reason}`. **409** if it already has orders | Day 1 |
+| `GET /batches/{id}/buyers` | Recall query: every recorded buyer of the batch, by channel | Day 1 |
+| `GET /public/batch/{code}` | **No header needed.** What the QR page shows (no buyer data) | Day 1 |
+| `GET /agent/case` | The agent case and history (AgentLog polls this) | Day 1 (stub) |
+| `GET /approvals/{id}` · `POST /approvals/{id}` | Read / decide an approval `{decision: approved|changed|cancelled}` | Day 3 |
+| `POST /voice/stt` | Audio → transcript (P2) | Day 2 |
+| `POST /dev/reset` | Wipe and reload the demo data | Day 1 |
+
+Errors always look like `{ "detail": { "code": "…", "message": "…" } }` (or FastAPI's default for validation errors).
+
+---
+
+## 3. Python interfaces between modules
+
+P2 and P4 write these functions in their own folders; P3's routes and P2's agent call them. Keep the names and shapes.
+File paths for P4 are a suggestion – P4 can rename them, but must update this list in the same pull request.
+
+**Use the shared shapes, don't redefine them.** `Ingredient`, `RuleFlag`, `Label`, `CostBreakdown` and `ChecklistItem` are in `backend/app/schemas.py`; database objects (Maker, Product, Recipe, Batch, AgentCase…) are in `backend/app/models.py`. If `person2_ai/schemas/` needs extra fields, add them there by extending these, not by copying them, so the two never drift apart.
+
+**P4 – rules, label, costing** (`person4_compliance/`)
+```python
+person4_compliance.allergens.lookup(ingredient_name: str) -> AllergenInfo   # status "known"|"unknown", allergens[]
+person4_compliance.label_builder.build_label(maker, product, recipe, batch=None) -> Label
+person4_compliance.rules_engine.check_label(label: Label, on_date: date) -> list[RuleFlag]
+person4_compliance.rules_engine.upcoming(label: Label) -> list[RuleFlag]    # rules with a future effective date
+person4_compliance.costing.cost(product, recipe, prices: list[IngredientPrice], on_date: date) -> CostBreakdown
+person4_compliance.checklist.market_readiness(maker, product) -> list[ChecklistItem]  # each "automated" | "guided"
+# data files: person4_compliance/packs/*.yaml (rule packs), person4_compliance/allergens.yaml, ifct_subset.csv
+```
+An ingredient missing from `allergens.yaml` returns `"unknown"`, which must block the final label. Costing reads `product.costing_inputs` and the maker's `IngredientPrice` rows (see `backend/seed/lakshmi.json`). First test to write: Lakshmi's seeded recipe (hing with wheat flour) must produce a gluten flag.
+
+**P2 – voice and agent** (`person2_ai/`, following the folders already in the repo)
+```python
+person2_ai.voice.asr.transcribe(audio: bytes, lang: str = "kn") -> Transcript              # {text, confidence}
+person2_ai.llm.extraction.extract_recipe(text: str) -> RecipeDraft                       # ingredients[], missing[], questions_kn[]
+person2_ai.voice.units.to_grams(qty: float, unit: str, ingredient: str) -> float | None  # new file; None = unknown unit → ask
+person2_ai.agent.state_machine.next_action(case: AgentCase) -> Action                    # pure function, no LLM
+```
+`RecipeDraft.ingredients` is a list of `Ingredient`: `qty_g = None` when she didn't say an amount (the agent asks), and `confidence` below 0.75 is highlighted on the confirm card. Unit conversion uses a fixed table, never the LLM.
+
+**P3 – connectors** (`backend/app/connectors`), all return `"mock": true`
+```python
+connectors.mock_foscos.submit(application: dict) -> dict   # 1st call raises ConnectorError(503), then {application_no}
+connectors.mock_ondc.list_product(listing: dict) -> dict   # {listing_id}
+connectors.mock_lab.book(test: str) -> dict                # {slot}
+connectors.mock_whatsapp.send(message: OutboxMessage) -> dict  # writes to the outbox, {status}
+```

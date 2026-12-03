@@ -1,0 +1,94 @@
+{
+  "_note": "Demo data. Lakshmi is a made-up persona; phone numbers are fake. Prices and costing inputs are ILLUSTRATIVE until replaced with field-interview data. Batch codes are fixed so the printed sticker on the demo packet keeps working after a reset.",
+  "maker": {
+    "handle": "lakshmi",
+    "name": "Lakshmi",
+    "language": "kn",
+    "district": "Tumakuru",
+    "phone": "+91 90000 00001",
+    "address": "Demo address, Tumakuru district, Karnataka",
+    "fssai_no": null
+  },
+  "products": [
+    {
+      "name": "Chutney Pudi",
+      "name_kn": "ಚಟ್ನಿ ಪುಡಿ",
+      "code_prefix": "CP",
+      "category": "dry_chutney_powder",
+      "pack_size_g": 250,
+      "current_price": 80.0,
+      "shelf_life_days": 90,
+      "shelf_life_basis": "category_default",
+      "costing_inputs": {
+        "_note": "Illustrative. P4 owns how these are used.",
+        "packaging_per_pack": 6.0,
+        "label_and_sticker_per_pack": 2.0,
+        "fuel_per_kg_made": 10.0,
+        "labour_hours_per_kg": 1.25,
+        "labour_rate_per_hour": 100.0,
+        "wastage_pct": 8.0,
+        "target_margin_pct": 20.0
+      },
+      "recipe": {
+        "yield_g": 1000,
+        "confirmed": true,
+        "ingredients": [
+          {"name": "roasted gram", "name_kn": "ಪುಟಾಣಿ", "qty_g": 300, "sub_ingredients": [], "confidence": 1.0, "allergen_status": null},
+          {"name": "groundnut", "name_kn": "ಕಡಲೆಕಾಯಿ", "qty_g": 250, "sub_ingredients": [], "confidence": 1.0, "allergen_status": null},
+          {"name": "dry coconut (copra)", "name_kn": "ಕೊಬ್ಬರಿ", "qty_g": 150, "sub_ingredients": [], "confidence": 1.0, "allergen_status": null},
+          {"name": "dry red chilli (byadagi)", "name_kn": "ಬ್ಯಾಡಗಿ ಮೆಣಸಿನಕಾಯಿ", "qty_g": 120, "sub_ingredients": [], "confidence": 1.0, "allergen_status": null},
+          {"name": "jaggery", "name_kn": "ಬೆಲ್ಲ", "qty_g": 60, "sub_ingredients": [], "confidence": 1.0, "allergen_status": null},
+          {"name": "urad dal", "name_kn": "ಉದ್ದಿನ ಬೇಳೆ", "qty_g": 50, "sub_ingredients": [], "confidence": 1.0, "allergen_status": null},
+          {"name": "tamarind", "name_kn": "ಹುಣಸೆ ಹಣ್ಣು", "qty_g": 40, "sub_ingredients": [], "confidence": 1.0, "allergen_status": null},
+          {"name": "curry leaves", "name_kn": "ಕರಿಬೇವು", "qty_g": 30, "sub_ingredients": [], "confidence": 1.0, "allergen_status": null},
+          {"name": "salt", "name_kn": "ಉಪ್ಪು", "qty_g": 30, "sub_ingredients": [], "confidence": 1.0, "allergen_status": null},
+          {"name": "groundnut oil", "name_kn": "ಕಡಲೆಕಾಯಿ ಎಣ್ಣೆ", "qty_g": 20, "sub_ingredients": [], "confidence": 1.0, "allergen_status": null},
+          {"name": "asafoetida (compounded hing)", "name_kn": "ಇಂಗು", "qty_g": 5, "sub_ingredients": ["asafoetida resin", "wheat flour", "gum arabic"], "confidence": 1.0, "allergen_status": null}
+        ]
+      },
+      "batches": [
+        {
+          "batch_no": 11, "code": "CP11-H7KD", "made_on": "2026-10-20", "packs": 20,
+          "orders": [
+            {"buyer_name": "Sri Ganesha Provision Stores", "buyer_phone": "+91 90000 00031", "channel": "retailer", "packs": 10, "ordered_on": "2026-10-21"},
+            {"buyer_name": "Walk-in buyers, Tumakuru weekly santhe", "buyer_phone": null, "channel": "fair", "packs": 6, "ordered_on": "2026-10-25"}
+          ]
+        },
+        {
+          "batch_no": 12, "code": "CP12-M3QT", "made_on": "2026-11-05", "packs": 16,
+          "orders": [
+            {"buyer_name": "Sri Ganesha Provision Stores", "buyer_phone": "+91 90000 00031", "channel": "retailer", "packs": 8, "ordered_on": "2026-11-06"},
+            {"buyer_name": "Geetha (neighbour)", "buyer_phone": "+91 90000 00021", "channel": "whatsapp", "packs": 2, "ordered_on": "2026-11-08"},
+            {"buyer_name": "Priya R.", "buyer_phone": "+91 90000 00011", "channel": "ondc", "packs": 1, "ordered_on": "2026-11-10"}
+          ]
+        },
+        {
+          "batch_no": 13, "code": "CP13-R9WX", "made_on": "2026-11-20", "packs": 24,
+          "orders": [
+            {"buyer_name": "Geetha (neighbour)", "buyer_phone": "+91 90000 00021", "channel": "whatsapp", "packs": 2, "ordered_on": "2026-11-21"},
+            {"buyer_name": "Sri Ganesha Provision Stores", "buyer_phone": "+91 90000 00031", "channel": "retailer", "packs": 6, "ordered_on": "2026-11-22"},
+            {"buyer_name": "Priya R.", "buyer_phone": "+91 90000 00011", "channel": "ondc", "packs": 2, "ordered_on": "2026-11-23"},
+            {"buyer_name": "Ravi's family", "buyer_phone": "+91 90000 00022", "channel": "whatsapp", "packs": 4, "ordered_on": "2026-11-24"},
+            {"buyer_name": "Mohan K.", "buyer_phone": "+91 90000 00012", "channel": "ondc", "packs": 1, "ordered_on": "2026-11-25"},
+            {"buyer_name": "Shalini D.", "buyer_phone": "+91 90000 00013", "channel": "ondc", "packs": 3, "ordered_on": "2026-11-28"},
+            {"buyer_name": "Walk-in buyers, Tumakuru weekly santhe", "buyer_phone": null, "channel": "fair", "packs": 4, "ordered_on": "2026-11-29"},
+            {"buyer_name": "Anitha S.", "buyer_phone": "+91 90000 00023", "channel": "whatsapp", "packs": 1, "ordered_on": "2026-11-30"}
+          ]
+        }
+      ]
+    }
+  ],
+  "prices": [
+    {"name": "roasted gram", "price_per_kg": 120.0, "as_of": "2026-11-25"},
+    {"name": "groundnut", "price_per_kg": 140.0, "as_of": "2026-11-25"},
+    {"name": "dry coconut (copra)", "price_per_kg": 220.0, "as_of": "2026-11-25"},
+    {"name": "dry red chilli (byadagi)", "price_per_kg": 380.0, "as_of": "2026-11-25"},
+    {"name": "jaggery", "price_per_kg": 70.0, "as_of": "2026-11-25"},
+    {"name": "urad dal", "price_per_kg": 130.0, "as_of": "2026-11-25"},
+    {"name": "tamarind", "price_per_kg": 160.0, "as_of": "2026-11-25"},
+    {"name": "curry leaves", "price_per_kg": 80.0, "as_of": "2026-10-15"},
+    {"name": "salt", "price_per_kg": 25.0, "as_of": "2026-11-25"},
+    {"name": "groundnut oil", "price_per_kg": 190.0, "as_of": "2026-11-25"},
+    {"name": "asafoetida (compounded hing)", "price_per_kg": 2400.0, "as_of": "2026-11-25"}
+  ]
+}

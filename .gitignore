@@ -1,8 +1,27 @@
-venv/
-person2_ai/venv/
-__pycache__/
-*.pyc
+# secrets – never commit
 .env
 *.env
+!.env.example
+
+# python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# local database (recreated from seed/lakshmi.json)
+*.db
+
+# node / frontend
+node_modules/
+dist/
+
+# editors and OS
 .vscode/
 .idea/
+.DS_Store
+Thumbs.db
+
+# large demo media (share via Drive instead)
+demo/*.mp4
