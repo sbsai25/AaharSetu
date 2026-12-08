@@ -70,6 +70,22 @@ class ChecklistItem(BaseModel):
     note: str = ""
 
 
+class AllergenInfo(BaseModel):
+    """What P4's allergens.lookup returns for one ingredient name."""
+    status: Literal["known", "unknown"]  # "unknown" = not in the allergen list -> the label is blocked
+    allergens: list[str] = []  # e.g. ["gluten (wheat)"]; empty = known to have none
+
+
+class Action(BaseModel):
+    """What P2's state_machine.next_action says the agent should do next. The backend runs it.
+
+    `tool` is one of the names in contracts/schemas.md section 3 (plan, check_recipe, ...).
+    """
+    tool: str
+    args: dict = {}
+    note: str = ""
+
+
 # ---- request / response bodies for the HTTP API ----
 
 class RecipeIn(BaseModel):
@@ -90,6 +106,12 @@ class BatchIn(BaseModel):
 
 class VoidIn(BaseModel):
     reason: str = Field(min_length=3)
+
+
+class DecisionIn(BaseModel):
+    """Her answer on an approval card. `changed` = approved with her edits in `payload`."""
+    decision: Literal["approved", "changed", "cancelled"]
+    payload: Optional[dict] = None
 
 
 class PublicBatch(BaseModel):

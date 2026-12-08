@@ -1,4 +1,4 @@
-# AaharSetu – shared contracts (v1, 3 Dec 2026)
+# AaharSetu – shared contracts (v1.1, 5 Dec 2026)
 
 Everyone codes against this file. **Change it only by pull request, and tell the group.**
 The same shapes exist in code in `backend/app/schemas.py` (shared objects) and `backend/app/models.py` (database tables).
@@ -113,6 +113,20 @@ History `kind`: `"plan"` | `"tool_call"` | `"retry"` | `"approval_requested"` | 
 { "id": 1, "case_id": 1, "kind": "label", "payload": { … }, "status": "pending" }
 ```
 `kind`: `"submission"` | `"label"` | `"price"` | `"listing"` | `"recall"`. `status`: `"pending"` | `"approved"` | `"changed"` | `"cancelled"`.
+`"changed"` = she approved with edits; her edits are merged into `payload` (e.g. the price card's `new_price`).
+
+### Action  *(new 5 Dec)* – what P2's `next_action` returns
+```json
+{ "tool": "log_batch", "args": { "packs": 24 }, "note": "she said she made 24 packs" }
+```
+`tool` is one of: `plan` · `check_recipe` · `draft_registration` · `submit_registration` · `build_label` · `cost` · `log_batch` · `draft_listing` · `publish_listing` · `done`.
+The backend (`backend/app/runner.py`) runs the tool, writes the history, asks for approvals and saves the case. While an approval is pending, the backend waits and `next_action` is not called.
+
+### AllergenInfo  *(new 5 Dec)* – what P4's `allergens.lookup` returns
+```json
+{ "status": "known", "allergens": ["gluten (wheat)"] }
+```
+`status`: `"known"` | `"unknown"`. `allergens: []` with `"known"` means it has none.
 
 ---
 
@@ -133,10 +147,13 @@ Base URL in development: `http://localhost:8000`. Interactive docs: `http://loca
 | `POST /batches/{id}/void` | Mark a mistaken batch void `{reason}`. **409** if it already has orders | Day 1 |
 | `GET /batches/{id}/buyers` | Recall query: every recorded buyer of the batch, by channel | Day 1 |
 | `GET /public/batch/{code}` | **No header needed.** What the QR page shows (no buyer data) | Day 1 |
-| `GET /agent/case` | The agent case and history (AgentLog polls this) | Day 1 (stub) |
-| `GET /approvals/{id}` · `POST /approvals/{id}` | Read / decide an approval `{decision: approved|changed|cancelled}` | Day 3 |
+| `POST /products/{id}/recipe/confirm` | She confirms the recipe card. **409** `missing_quantity` while any `qty_g` is null | Day 2 |
+| `GET /agent/case` | The agent case and history (AgentLog polls this) | Day 2 |
+| `POST /agent/step` | Run **one** agent step and save the case. Returns `{did, case}`; `did` is the tool run, or `wait_approval` / `use_decision` / `done`. Call again after each step and after she answers a card | Day 2 |
+| `GET /approvals/{id}` · `POST /approvals/{id}` | Read / decide an approval `{decision: approved|changed|cancelled, payload?}`. `changed` needs `payload`. **409** `already_decided` | Day 2 |
 | `POST /voice/stt` | Audio → transcript (P2) | Day 2 |
 | `POST /dev/reset` | Wipe and reload the demo data | Day 1 |
+| `GET /dev/modules` | Which P2/P4 functions are real and which are still the backend's fakes | Day 2 |
 
 Errors always look like `{ "detail": { "code": "…", "message": "…" } }` (or FastAPI's default for validation errors).
 
@@ -146,6 +163,8 @@ Errors always look like `{ "detail": { "code": "…", "message": "…" } }` (or 
 
 P2 and P4 write these functions in their own folders; P3's routes and P2's agent call them. Keep the names and shapes.
 File paths for P4 are a suggestion – P4 can rename them, but must update this list in the same pull request.
+
+**How the backend imports your code (decided 5 Dec).** `backend/app/bridge.py` adds the repo root to `sys.path` and imports e.g. `person4_compliance.allergens`. Until your function exists (or while it raises `NotImplementedError`), the backend uses a fake from `backend/app/fakes.py` so the full path runs. Write plain functions with these names; no separate server is needed. Inside your folder use full imports (`from person2_ai.llm import prompts`), not `from llm import prompts`. You may return the shared models or plain dicts of the same shape.
 
 **Use the shared shapes, don't redefine them.** `Ingredient`, `RuleFlag`, `Label`, `CostBreakdown` and `ChecklistItem` are in `backend/app/schemas.py`; database objects (Maker, Product, Recipe, Batch, AgentCase…) are in `backend/app/models.py`. If `person2_ai/schemas/` needs extra fields, add them there by extending these, not by copying them, so the two never drift apart.
 
@@ -172,8 +191,8 @@ person2_ai.agent.state_machine.next_action(case: AgentCase) -> Action           
 
 **P3 – connectors** (`backend/app/connectors`), all return `"mock": true`
 ```python
-connectors.mock_foscos.submit(application: dict) -> dict   # 1st call raises ConnectorError(503), then {application_no}
-connectors.mock_ondc.list_product(listing: dict) -> dict   # {listing_id}
+connectors.mock_foscos.submit(application: dict) -> dict   # application["attempt"] 1 raises ConnectorError(503); later {application_no, registration_no}
+connectors.mock_ondc.list_product(listing: dict) -> dict   # {listing_id}          (built 5 Dec)
 connectors.mock_lab.book(test: str) -> dict                # {slot}
 connectors.mock_whatsapp.send(message: OutboxMessage) -> dict  # writes to the outbox, {status}
 ```

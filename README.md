@@ -34,6 +34,8 @@ uvicorn app.main:app --reload
 - The database (`backend/aaharsetu.db`) is created and filled with Lakshmi's demo data on first start.
 - Reset the demo data at any time: `POST /dev/reset` (button in the docs page).
 - Tests: `pytest` (from `backend/`).
+- Run the whole agent path: in `/docs`, call `POST /agent/step` repeatedly; when the case has a `pending_approval_id`, answer it with `POST /approvals/{id}`. `tests/test_agent_path.py` does the same.
+- `GET /dev/modules` shows which P2/P4 functions are real and which are still fakes (`app/fakes.py`). After pulling a teammate's work, restart the server: `--reload` only watches `backend/`.
 
 Every request uses the header `X-Demo-User: lakshmi` (there is no real login in the prototype; it defaults to `lakshmi` if missing).
 

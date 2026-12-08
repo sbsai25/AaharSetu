@@ -61,6 +61,23 @@ def save_recipe(product_id: int, body: RecipeIn, maker: Maker = Depends(current_
     return recipe
 
 
+@router.post("/products/{product_id}/recipe/confirm", response_model=Recipe)
+def confirm_recipe(product_id: int, maker: Maker = Depends(current_maker), session: Session = Depends(get_session)):
+    """She taps 'Yes, that's my recipe' on the confirm card. Refused while any amount is missing."""
+    own_product(session, maker, product_id)
+    recipe = latest_recipe(session, product_id)
+    if recipe is None:
+        raise api_error(404, "recipe_not_found", "This product has no recipe yet.")
+    missing = [i["name"] for i in recipe.ingredients if i.get("qty_g") is None]
+    if missing:
+        raise api_error(409, "missing_quantity", f"Ask her how much first: {', '.join(missing)}.", missing=missing)
+    recipe.confirmed = True
+    session.add(recipe)
+    session.commit()
+    session.refresh(recipe)
+    return recipe
+
+
 @router.get("/prices", response_model=list[IngredientPrice])
 def list_prices(maker: Maker = Depends(current_maker), session: Session = Depends(get_session)):
     return session.exec(

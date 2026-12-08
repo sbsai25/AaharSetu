@@ -1,0 +1,300 @@
+"""Runs the agent one step at a time and saves the case after every step.
+
+Who decides vs who does:
+- P2's next_action(case) decides WHAT to do next (a tool name). It is a pure function.
+- This file DOES it: calls P4's functions and the mock services, asks her for approval,
+  and writes every step into case.history. The case is committed after every step,
+  so if the server dies, the next call carries on from the saved state.
+
+One call to step() = one step. The phone app (or a test) calls POST /agent/step again
+after each step, and after she answers an approval card.
+"""
+from datetime import date, datetime, timezone
+
+from sqlmodel import Session, select
+
+from app import bridge
+from app.connectors import ConnectorError, mock_foscos, mock_ondc
+from app.ledger import batches as ledger
+from app.models import (AgentCase, Approval, ApprovalKind, ApprovalStatus, Batch, BatchStatus, IngredientPrice,
+                        Maker, PriceSource, Product, Recipe)
+
+PLAN = ["register", "label", "cost", "batch", "list"]
+MAX_RETRIES = 3
+
+# After she approves (or approves with changes), the state moves here. None = stay; the next step continues.
+AFTER_APPROVED = {"submission": None, "label": "LABEL_CHECKED", "price": "COSTED", "listing": None}
+# After she cancels, the state goes back here so the step can be drafted again. None = stay.
+AFTER_CANCELLED = {"submission": "RECIPE_CONFIRMED", "label": None, "price": None, "listing": "BATCH_LOGGED"}
+
+
+class StepError(Exception):
+    pass
+
+
+# ---- saving ----
+
+def get_case(session: Session, maker: Maker) -> AgentCase:
+    case = session.exec(select(AgentCase).where(AgentCase.maker_id == maker.id)).first()
+    if case is None:
+        raise StepError("No agent case for this maker.")
+    return case
+
+
+def note(case: AgentCase, kind: str, text: str, ok: bool = True) -> None:
+    # A new list (not .append) so SQLAlchemy notices the JSON column changed.
+    case.history = [*case.history, {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                                    "kind": kind, "text": text, "ok": ok}]
+
+
+def save(session: Session, case: AgentCase) -> None:
+    case.updated_at = datetime.now(timezone.utc)
+    session.add(case)
+    session.commit()
+    session.refresh(case)
+
+
+def ask_approval(session: Session, case: AgentCase, kind: str, payload: dict, text: str) -> None:
+    approval = Approval(case_id=case.id, kind=ApprovalKind(kind), payload=payload)
+    session.add(approval)
+    session.flush()  # gives the approval its id
+    case.pending_approval_id = approval.id
+    note(case, "approval_requested", text)
+
+
+def last_approved(session: Session, case: AgentCase, kind: str) -> Approval:
+    approval = session.exec(
+        select(Approval).where(Approval.case_id == case.id, Approval.kind == ApprovalKind(kind),
+                               Approval.status.in_([ApprovalStatus.approved, ApprovalStatus.changed]))
+        .order_by(Approval.id.desc())
+    ).first()
+    if approval is None:
+        raise StepError(f"No approved {kind} found.")
+    return approval
+
+
+# ---- helpers ----
+
+def _product(session: Session, maker: Maker) -> Product:
+    # The prototype has one product per maker; the agent works on the first.
+    product = session.exec(select(Product).where(Product.maker_id == maker.id).order_by(Product.id)).first()
+    if product is None:
+        raise StepError("She has no product yet.")
+    return product
+
+
+def _recipe(session: Session, product: Product) -> Recipe | None:
+    return session.exec(
+        select(Recipe).where(Recipe.product_id == product.id).order_by(Recipe.version.desc())
+    ).first()
+
+
+def _latest_batch(session: Session, product: Product) -> Batch | None:
+    return session.exec(
+        select(Batch).where(Batch.product_id == product.id, Batch.status == BatchStatus.active)
+        .order_by(Batch.batch_no.desc())
+    ).first()
+
+
+# ---- tools: one function per tool name that next_action can return ----
+
+def t_plan(session, case, maker, args):
+    case.plan = PLAN
+    note(case, "plan", "Plan: register → label → cost → batch → list.")
+    if _recipe(session, _product(session, maker)) is None:
+        note(case, "message", "Waiting for her recipe.", ok=False)
+        return
+    case.state = "RECIPE_CAPTURED"
+
+
+def t_check_recipe(session, case, maker, args):
+    """Missing amounts → ask. Ingredient not in the allergen list → block. Never guess."""
+    recipe = _recipe(session, _product(session, maker))
+    missing = [i["name"] for i in recipe.ingredients if i.get("qty_g") is None]
+
+    unknown, checked = [], []
+    for ing in recipe.ingredients:
+        ing = dict(ing)
+        if ing.get("allergen_status") != "confirmed":  # "confirmed" = she already answered the yes/no questions
+            names = [ing["name"], *ing.get("sub_ingredients", [])]
+            bad = [n for n in names if bridge.allergen_lookup(n).status == "unknown"]
+            ing["allergen_status"] = "unknown" if bad else "known"
+            unknown += bad
+        checked.append(ing)
+    recipe.ingredients = checked
+    session.add(recipe)
+    note(case, "tool_call", f"Checked {len(checked)} ingredients against the allergen list.")
+
+    if missing:
+        note(case, "message", f"Ask her how much: {', '.join(missing)}.", ok=False)
+    if unknown:
+        note(case, "message", f"Label blocked: not in the allergen list: {', '.join(unknown)}. "
+                              "Ask her the allergen yes/no questions.", ok=False)
+    if missing or unknown:
+        return
+    if not recipe.confirmed:
+        note(case, "message", "Waiting for her to confirm the recipe card.", ok=False)
+        return
+    case.state = "RECIPE_CONFIRMED"
+
+
+def t_draft_registration(session, case, maker, args):
+    product = _product(session, maker)
+    application = {
+        "type": "FSSAI basic registration",
+        "applicant_name": maker.name, "applicant_phone": maker.phone,
+        "address": maker.address, "district": maker.district,
+        "products": [{"name": product.name, "category": product.category}],
+    }
+    ask_approval(session, case, "submission", application, "Registration form filled. Waiting for her OK to submit.")
+    case.state = "REG_DRAFTED"
+
+
+def t_submit_registration(session, case, maker, args):
+    application = last_approved(session, case, "submission").payload
+    case.state = "REG_SUBMITTING"
+    save(session, case)  # saved before the call, so a crash mid-call shows "submitting", not "drafted"
+    try:
+        result = mock_foscos.submit({**application, "attempt": case.retries + 1})
+    except ConnectorError as err:
+        case.retries += 1
+        if case.retries >= MAX_RETRIES:
+            note(case, "message", f"FoSCoS still failing after {case.retries} tries. Try again later.", ok=False)
+        else:
+            note(case, "retry", f"FoSCoS error {err.status}. Will try again (attempt {case.retries + 1}).", ok=False)
+        return
+    maker.fssai_no = result["registration_no"]
+    session.add(maker)
+    case.retries = 0
+    note(case, "tool_call", f"Registration submitted: {result['application_no']} (MOCK).")
+    case.state = "REGISTERED"
+
+
+def t_build_label(session, case, maker, args):
+    product = _product(session, maker)
+    recipe = _recipe(session, product)
+    # Second guard for the never-cut rule: an unknown ingredient never reaches a label.
+    if any(i.get("allergen_status") == "unknown" for i in recipe.ingredients):
+        note(case, "message", "Label blocked: the recipe still has an unknown ingredient.", ok=False)
+        return
+    label = bridge.build_label(maker, product, recipe)
+    label.flags = bridge.check_label(label, date.today()) + bridge.upcoming(label)
+    errors = [f for f in label.flags if f.severity == "error"]
+    note(case, "tool_call", f"Label built and checked: {len(label.flags)} flags, {len(errors)} errors.")
+    if errors:
+        note(case, "message", f"Label needs fixing: {errors[0].message_en}", ok=False)
+        return
+    ask_approval(session, case, "label", label.model_dump(mode="json"), "Label ready. Waiting for her OK.")
+
+
+def t_cost(session, case, maker, args):
+    product = _product(session, maker)
+    prices = session.exec(select(IngredientPrice).where(IngredientPrice.maker_id == maker.id)).all()
+    cb = bridge.cost(product, _recipe(session, product), prices, date.today())
+    note(case, "tool_call", f"Cost per pack ₹{cb.cost_per_pack:.2f}; she sells at ₹{cb.current_price:.0f}.")
+    if cb.stale_prices:
+        note(case, "message", f"Old or missing prices, ask her to update: {', '.join(cb.stale_prices)}.", ok=False)
+    payload = {"current_price": cb.current_price, "new_price": cb.suggested_price,
+               "breakdown": cb.model_dump(mode="json")}
+    ask_approval(session, case, "price", payload, f"Suggest ₹{cb.suggested_price:.0f}. Waiting for her decision.")
+
+
+def t_log_batch(session, case, maker, args):
+    product = _product(session, maker)
+    try:
+        batch = ledger.create_batch(session, product, int(args.get("packs", 0)) or 1)
+    except ledger.PossibleDuplicate as dup:
+        note(case, "message", f"Batch {dup.existing.batch_no} was already logged today. "
+                              "Ask her if this is a new batch.", ok=False)
+        return
+    note(case, "tool_call", f"Batch {batch.batch_no} logged: {batch.packs} packs, code {batch.code}.")
+    case.state = "BATCH_LOGGED"
+
+
+def t_draft_listing(session, case, maker, args):
+    product = _product(session, maker)
+    batch = _latest_batch(session, product)
+    if batch is None:
+        raise StepError("No active batch to list.")
+    listing = {
+        "product_name": product.name, "product_name_kn": product.name_kn,
+        "price": product.current_price, "pack_size_g": product.pack_size_g,
+        "batch_code": batch.code, "best_before": batch.best_before.isoformat(),
+        "packs_available": batch.packs, "fssai_no": maker.fssai_no,
+    }
+    ask_approval(session, case, "listing", listing, "ONDC listing drafted. Waiting for her OK.")
+    case.state = "LISTING_DRAFTED"
+
+
+def t_publish_listing(session, case, maker, args):
+    result = mock_ondc.list_product(last_approved(session, case, "listing").payload)
+    note(case, "tool_call", f"Listed on ONDC: {result['listing_id']} (MOCK).")
+    case.state = "LISTED"
+
+
+TOOLS = {
+    "plan": t_plan,
+    "check_recipe": t_check_recipe,
+    "draft_registration": t_draft_registration,
+    "submit_registration": t_submit_registration,
+    "build_label": t_build_label,
+    "cost": t_cost,
+    "log_batch": t_log_batch,
+    "draft_listing": t_draft_listing,
+    "publish_listing": t_publish_listing,
+}
+
+
+# ---- approvals ----
+
+def _use_decision(session: Session, case: AgentCase, approval: Approval) -> None:
+    kind = ApprovalKind(approval.kind).value
+    case.pending_approval_id = None
+    if approval.status == ApprovalStatus.cancelled:
+        note(case, "rejected", f"She cancelled the {kind}.", ok=False)
+        if AFTER_CANCELLED.get(kind):
+            case.state = AFTER_CANCELLED[kind]
+        return
+    changed = approval.status == ApprovalStatus.changed
+    note(case, "approved", f"She approved the {kind}{' with changes' if changed else ''}.")
+    if kind == "price":
+        product = _product(session, session.get(Maker, case.maker_id))
+        product.current_price = float(approval.payload["new_price"])
+        session.add(product)
+    if AFTER_APPROVED.get(kind):
+        case.state = AFTER_APPROVED[kind]
+
+
+# ---- one step ----
+
+def step(session: Session, maker: Maker) -> tuple[str, AgentCase]:
+    """Does one step. Returns (what it did, the saved case)."""
+    case = get_case(session, maker)
+
+    if case.pending_approval_id is not None:
+        approval = session.get(Approval, case.pending_approval_id)
+        if approval is not None and approval.status == ApprovalStatus.pending:
+            return "wait_approval", case  # nothing changed, nothing to save
+        if approval is not None:
+            _use_decision(session, case, approval)
+        else:
+            case.pending_approval_id = None
+        save(session, case)
+        return "use_decision", case
+
+    action = bridge.next_action(case)
+    if action.tool == "done":
+        return "done", case
+    tool = TOOLS.get(action.tool)
+    if tool is None:
+        note(case, "message", f"Unknown tool '{action.tool}' from the state machine.", ok=False)
+        save(session, case)
+        return action.tool, case
+    try:
+        tool(session, case, maker, action.args)
+    except StepError as err:
+        session.rollback()
+        case = get_case(session, maker)
+        note(case, "message", str(err), ok=False)
+    save(session, case)
+    return action.tool, case

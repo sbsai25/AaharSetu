@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 from sqlmodel import Session
 
+from app import bridge
 from app.db import get_session
 from app.deps import api_error
 from app.models import Batch, BatchStatus
@@ -16,6 +17,12 @@ def reset_demo(session: Session = Depends(get_session)):
     """Wipe the database and reload seed/lakshmi.json. Run before every rehearsal."""
     reset(session)
     return {"ok": True}
+
+
+@router.get("/modules")
+def modules():
+    """Which P2/P4 functions are real and which are still the backend's fakes. Check this at the evening merge."""
+    return bridge.status()
 
 
 class StatusIn(BaseModel):
