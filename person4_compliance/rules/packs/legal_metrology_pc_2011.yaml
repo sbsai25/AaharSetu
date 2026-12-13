@@ -1,0 +1,44 @@
+pack_id: legal_metrology_pc_2011
+version: "prototype-2026-12-13"
+source_title: "Legal Metrology (Packaged Commodities) Rules, 2011"
+source_url: "https://consumeraffairs.nic.in/sites/default/files/file-uploads/latestnews/LM_FAQs.pdf"
+source_note: "Use the current consolidated Rules, amendments and applicable exemptions. The Department's FAQs state food articles are treated differently for month/year manufacture declaration; applicability must be checked by an expert."
+rules:
+  - id: LM_MRP
+    check: positive_number
+    field: mrp
+    severity: block
+    effective_from: "2011-10-01"
+    message_en: "MRP is missing or invalid."
+    message_kn: "ಗರಿಷ್ಠ ಚಿಲ್ಲರೆ ಬೆಲೆ (MRP) ಇಲ್ಲ ಅಥವಾ ಸರಿಯಾಗಿಲ್ಲ."
+    citation: "Legal Metrology (Packaged Commodities) Rules, 2011, Rule 6; verify current amendments/applicability"
+    review_status: source_located_expert_review_required
+    suggested_fix: "Enter MRP inclusive of all taxes and ensure it is not exceeded at retail sale."
+  - id: LM_UNIT_SALE_PRICE
+    check: positive_number
+    field: unit_sale_price
+    severity: warning
+    effective_from: "2011-10-01"
+    message_en: "Unit sale price is missing or invalid; verify whether the pack is covered and the correct unit/rounding."
+    message_kn: "ಘಟಕ ಮಾರಾಟ ಬೆಲೆ ಇಲ್ಲ ಅಥವಾ ಸರಿಯಾಗಿಲ್ಲ; ಅನ್ವಯಿಸುವ ಘಟಕ ಮತ್ತು ಸುತ್ತುಗಟ್ಟುವಿಕೆಯನ್ನು ಪರಿಶೀಲಿಸಿ."
+    citation: "Legal Metrology (Packaged Commodities) Rules, 2011, Rule 6(11); Department FAQ"
+    review_status: source_located_expert_review_required
+    suggested_fix: "Calculate inclusive-tax unit price in the prescribed unit and apply the current rounding rule."
+  - id: LM_CONSUMER_CARE
+    check: consumer_care
+    severity: block
+    effective_from: "2011-10-01"
+    message_en: "Consumer-care contact details are missing."
+    message_kn: "ಗ್ರಾಹಕ ಸೇವೆಯ ಸಂಪರ್ಕ ವಿವರಗಳು ಅಗತ್ಯವಾಗಿವೆ."
+    citation: "Legal Metrology (Packaged Commodities) Rules, 2011, Rule 6; verify current amendments"
+    review_status: source_located_expert_review_required
+    suggested_fix: "Provide the applicable consumer-care name/address, phone and email details."
+  - id: LM_MANUFACTURE_MONTH_YEAR
+    check: month_year_required_if_applicable
+    severity: warning
+    effective_from: "2011-10-01"
+    message_en: "Check whether month/year of manufacture, packing or import is applicable to this food package; do not apply this check blindly."
+    message_kn: "ಈ ಆಹಾರ ಪ್ಯಾಕ್‌ಗೆ ತಯಾರಿಕೆ/ಪ್ಯಾಕಿಂಗ್ ತಿಂಗಳು-ವರ್ಷ ಅನ್ವಯಿಸುತ್ತದೆಯೇ ಪರಿಶೀಲಿಸಿ."
+    citation: "Legal Metrology (Packaged Commodities) Rules, 2011, Rule 6; Department FAQ notes food-article treatment/exemption"
+    review_status: conditional_expert_review_required
+    suggested_fix: "Confirm the current food-article exemption and retain the FSSAI date-marking requirements."

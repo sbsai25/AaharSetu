@@ -1,0 +1,141 @@
+# Prototype ingredient map. Commercial compound products must be checked against their bought-pack ingredient list.
+# An item absent from this map is UNKNOWN and blocks final label approval.
+aliases:
+  kadale beeja: groundnut
+  kadlekai: groundnut
+  shenga: groundnut
+  peanut: groundnut
+  sesame seed: sesame
+  til: sesame
+  ellu: sesame
+  black sesame: sesame
+  white sesame: sesame
+  bengal gram: chana dal
+  gram dal: chana dal
+  urad: urad dal
+  black gram: urad dal
+  mustard seed: mustard
+  rai: mustard
+  sasive: mustard
+  asafoetida: hing
+  perungayam: hing
+ingredients:
+  groundnut:
+    allergens: [peanut]
+    note: Peanut/groundnut is a declared allergen category; verify cross-contact.
+  sesame:
+    allergens: [sesame]
+  mustard:
+    allergens: [mustard]
+  hing:
+    allergens: [wheat/gluten]
+    note: Some compounded hing contains wheat flour; verify the purchased brand's sub-ingredients.
+  urad dal:
+    allergens: []
+    note: No mapped priority allergen in this ingredient itself; check bought-pack and cross-contact information.
+  chana dal:
+    allergens: []
+    note: No mapped priority allergen in this ingredient itself; check bought-pack and cross-contact information.
+  rice:
+    allergens: []
+  red chilli:
+    allergens: []
+  dried red chilli:
+    allergens: []
+  coriander seed:
+    allergens: []
+  cumin:
+    allergens: []
+  fenugreek:
+    allergens: []
+  turmeric:
+    allergens: []
+  black pepper:
+    allergens: []
+  curry leaves:
+    allergens: []
+  garlic:
+    allergens: []
+  tamarind:
+    allergens: []
+  salt:
+    allergens: []
+  jaggery:
+    allergens: []
+  sugar:
+    allergens: []
+  coconut:
+    allergens: []
+  dry coconut:
+    allergens: []
+  rice flour:
+    allergens: []
+  wheat flour:
+    allergens: [wheat/gluten]
+  ragi:
+    allergens: []
+  roasted gram:
+    allergens: []
+  moong dal:
+    allergens: []
+  toor dal:
+    allergens: []
+  sunflower oil:
+    allergens: []
+  groundnut oil:
+    allergens: [peanut]
+  ghee:
+    allergens: [milk]
+  milk powder:
+    allergens: [milk]
+  cashew:
+    allergens: [tree nuts]
+  almond:
+    allergens: [tree nuts]
+  soy:
+    allergens: [soy]
+
+  roasted gram:
+    allergens: []
+  moong dal:
+    allergens: []
+  toor dal:
+    allergens: []
+  sunflower oil:
+    allergens: []
+  groundnut oil:
+    allergens: [peanut]
+  rice flour:
+    allergens: []
+  ragi:
+    allergens: []
+  red chilli:
+    allergens: []
+  dried red chilli:
+    allergens: []
+  coriander seed:
+    allergens: []
+  cumin:
+    allergens: []
+  fenugreek:
+    allergens: []
+  turmeric:
+    allergens: []
+  black pepper:
+    allergens: []
+  curry leaves:
+    allergens: []
+  garlic:
+    allergens: []
+  tamarind:
+    allergens: []
+  salt:
+    allergens: []
+  jaggery:
+    allergens: []
+  sugar:
+    allergens: []
+  coconut:
+    allergens: []
+  dry coconut:
+    allergens: []

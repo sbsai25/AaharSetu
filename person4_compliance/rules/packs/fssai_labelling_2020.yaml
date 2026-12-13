@@ -1,0 +1,124 @@
+pack_id: fssai_labelling_2020
+version: "prototype-2026-12-13"
+source_title: "Food Safety and Standards (Labelling and Display) Regulations, 2020"
+source_url: "https://www.fssai.gov.in/docs/food-law/regulations/Comp_Labelling%20Display_Version%20VIII_09_09_2025.pdf"
+source_note: "Base regulations/compendium. FSSAI lists later amendments, including 2026 amendments; this pack is not a consolidated legal opinion. Applicability and current text require expert review."
+rules:
+  - id: LABEL_PRODUCT_NAME
+    check: required
+    field: product_name
+    severity: block
+    effective_from: "2022-07-01"
+    message_en: "The true/common name of the food is missing."
+    message_kn: "ಆಹಾರದ ನಿಜವಾದ ಅಥವಾ ಸಾಮಾನ್ಯ ಹೆಸರು ಅಗತ್ಯವಾಗಿದೆ."
+    citation: "FSSAI Labelling and Display Regulations, 2020, Regulation 5(1)"
+    review_status: source_located_expert_review_required
+    suggested_fix: "Enter the true nature/common name of the food."
+  - id: LABEL_INGREDIENTS
+    check: required
+    field: ingredients_desc_order
+    severity: block
+    effective_from: "2022-07-01"
+    message_en: "The ingredient declaration is missing."
+    message_kn: "ಪದಾರ್ಥಗಳ ಪಟ್ಟಿ ಅಗತ್ಯವಾಗಿದೆ."
+    citation: "FSSAI Labelling and Display Regulations, 2020, Regulation 5(2)"
+    review_status: source_located_expert_review_required
+    suggested_fix: "Declare ingredients by descending composition by weight/volume, subject to applicable exemptions."
+  - id: LABEL_INGREDIENT_ORDER
+    check: ingredients_desc_order
+    severity: block
+    effective_from: "2022-07-01"
+    message_en: "Ingredients are not in descending order by weight."
+    message_kn: "ಪದಾರ್ಥಗಳನ್ನು ತೂಕದ ಇಳಿಮುಖ ಕ್ರಮದಲ್ಲಿ ಪಟ್ಟಿ ಮಾಡಿ."
+    citation: "FSSAI Labelling and Display Regulations, 2020, Regulation 5(2)(b)"
+    review_status: source_located_expert_review_required
+    suggested_fix: "Sort by quantity used at manufacture and verify compound-ingredient rules/exemptions."
+  - id: LABEL_FSSAI_NUMBER
+    check: required
+    field: fssai_no
+    severity: block
+    effective_from: "2022-07-01"
+    message_en: "FSSAI logo/licence or registration number is missing."
+    message_kn: "FSSAI ಲೋಗೋ/ಪರವಾನಗಿ ಅಥವಾ ನೋಂದಣಿ ಸಂಖ್ಯೆ ಅಗತ್ಯವಾಗಿದೆ."
+    citation: "FSSAI Labelling and Display Regulations, 2020, Regulation 5(7)"
+    review_status: source_located_expert_review_required
+    suggested_fix: "Enter the correct verified FSSAI number(s) for the brand owner and relevant manufacturer/packer."
+  - id: LABEL_NET_QUANTITY
+    check: positive_quantity_with_unit
+    severity: block
+    effective_from: "2022-07-01"
+    message_en: "Net quantity is missing, non-positive or has an unsupported unit."
+    message_kn: "ನಿವ್ವಳ ಪ್ರಮಾಣ ಅಥವಾ ಅದರ ಅಳತೆಯ ಘಟಕ ಸರಿಯಾಗಿಲ್ಲ."
+    citation: "FSSAI Labelling and Display Regulations, 2020, Regulation 5(8); Legal Metrology rules apply"
+    review_status: source_located_expert_review_required
+    suggested_fix: "Enter the declared net quantity using the applicable standard unit."
+  - id: LABEL_BATCH
+    check: required
+    field: batch_no
+    severity: block
+    effective_from: "2022-07-01"
+    message_en: "Batch/lot identification is missing."
+    message_kn: "ಬ್ಯಾಚ್/ಲಾಟ್ ಗುರುತು ಸಂಖ್ಯೆ ಅಗತ್ಯವಾಗಿದೆ."
+    citation: "FSSAI Labelling and Display Regulations, 2020, Regulation 5(9)"
+    review_status: source_located_expert_review_required
+    suggested_fix: "Use the unique system-assigned batch/lot identifier."
+  - id: LABEL_MANUFACTURE_DATE
+    check: date_required
+    field: mfg_date
+    severity: block
+    effective_from: "2022-07-01"
+    message_en: "Date of manufacture or packaging is missing."
+    message_kn: "ತಯಾರಿಸಿದ ಅಥವಾ ಪ್ಯಾಕ್ ಮಾಡಿದ ದಿನಾಂಕ ಅಗತ್ಯವಾಗಿದೆ."
+    citation: "FSSAI Labelling and Display Regulations, 2020, Regulation 5(10)"
+    review_status: source_located_expert_review_required
+    suggested_fix: "Enter the actual manufacture/packaging date."
+  - id: LABEL_EXPIRY_OR_BEST_BEFORE
+    check: required
+    field: best_before
+    severity: block
+    effective_from: "2022-07-01"
+    message_en: "Expiry/use-by or best-before information is missing."
+    message_kn: "ಅವಧಿ ಮುಗಿಯುವ ಅಥವಾ ಉತ್ತಮ ಬಳಕೆ ದಿನಾಂಕ ಅಗತ್ಯವಾಗಿದೆ."
+    citation: "FSSAI Labelling and Display Regulations, 2020, Regulation 5(10)"
+    review_status: source_located_expert_review_required
+    suggested_fix: "Use a validated shelf-life determination; never guess a date. Confirm the correct date-marking form for this food."
+  - id: LABEL_ADDRESS
+    check: required
+    field: packer_address
+    severity: block
+    effective_from: "2022-07-01"
+    message_en: "The applicable brand owner/manufacturer/packer name and complete address is missing."
+    message_kn: "ಬ್ರ್ಯಾಂಡ್ ಮಾಲೀಕ/ತಯಾರಕ/ಪ್ಯಾಕರ್‌ನ ಸಂಪೂರ್ಣ ಹೆಸರು ಮತ್ತು ವಿಳಾಸ ಅಗತ್ಯವಾಗಿದೆ."
+    citation: "FSSAI Labelling and Display Regulations, 2020, Regulation 5(6)"
+    review_status: source_located_expert_review_required
+    suggested_fix: "Enter the correct role-qualified business name and complete address."
+  - id: LABEL_VEG_MARK
+    check: boolean_required
+    field: veg_mark
+    severity: block
+    effective_from: "2022-07-01"
+    message_en: "Vegetarian/non-vegetarian declaration has not been confirmed."
+    message_kn: "ಸಸ್ಯಾಹಾರಿ/ಮಾಂಸಾಹಾರಿ ಗುರುತನ್ನು ದೃಢಪಡಿಸಿಲ್ಲ."
+    citation: "FSSAI Labelling and Display Regulations, 2020, Regulation 5(4)"
+    review_status: source_located_expert_review_required
+    suggested_fix: "Confirm all ingredients, additives and processing aids of animal origin and apply the prescribed symbol."
+  - id: LABEL_NUTRITION
+    check: required
+    field: nutrition_per_100g
+    severity: warning
+    effective_from: "2022-07-01"
+    message_en: "Nutrition information is unavailable; check whether the product is exempt before label approval."
+    message_kn: "ಪೌಷ್ಟಿಕಾಂಶ ಮಾಹಿತಿ ಇಲ್ಲ; ಲೇಬಲ್ ಅನುಮೋದನೆಗೂ ಮೊದಲು ವಿನಾಯಿತಿ ಅನ್ವಯಿಸುತ್ತದೆಯೇ ಪರಿಶೀಲಿಸಿ."
+    citation: "FSSAI Labelling and Display Regulations, 2020, Regulation 5(3) and its exemptions"
+    review_status: source_located_expert_review_required
+    suggested_fix: "Use validated composition/laboratory data where required; verify applicable exemptions. Prototype estimates are not label-ready."
+
+  - id: LABEL_ALLERGEN_DECLARATION
+    check: allergen_declaration
+    severity: block
+    effective_from: "2022-07-01"
+    message_en: "A detected allergen is not represented in the allergen declaration."
+    message_kn: "ಗುರುತಿಸಿದ ಅಲರ್ಜನ್ ಅನ್ನು ಅಲರ್ಜನ್ ಘೋಷಣೆಯಲ್ಲಿ ಸೇರಿಸಿಲ್ಲ."
+    citation: "FSSAI Labelling and Display Regulations, 2020; verify current allergen declaration provisions and product applicability"
+    review_status: source_located_expert_review_required
+    suggested_fix: "Declare all applicable detected allergens and verify the exact prescribed format and cross-contact wording."
