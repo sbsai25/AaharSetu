@@ -1,4 +1,4 @@
-import pytest
+﻿import pytest
 
 from person2_ai.agent.state_machine import (
     AgentSession,
@@ -41,8 +41,8 @@ def test_transition_records_history(machine):
 
 
 def test_set_transcript(machine):
-    machine.set_transcript("  ???? ??????  ")
-    assert machine.session.transcript == "???? ??????"
+    machine.set_transcript("ನನ್ನ ರಾಗಿ ಮಿಶ್ರಣ  ")
+    assert machine.session.transcript == "ನನ್ನ ರಾಗಿ ಮಿಶ್ರಣ"
 
 
 @pytest.mark.parametrize("transcript", ["", "   ", None])
