@@ -25,3 +25,12 @@ Thumbs.db
 
 # large demo media (share via Drive instead)
 demo/*.mp4
+
+# P2 (person2_ai): local venv, generated audio, demo cache
+person2_ai/venv/
+outputs/
+*.wav
+*.mp3
+*.m4a
+*.ogg
+person2_ai/agent/demo_cache.json
