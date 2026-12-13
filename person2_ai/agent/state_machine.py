@@ -195,3 +195,39 @@ class AgentStateMachine:
         self.session.previous_state = None
         self.session.maker_confirmed = False
         self.session.history.clear()
+
+
+def next_action(case):
+    """Return the next deterministic workflow action for the backend."""
+    try:
+        from app.schemas import Action
+    except ModuleNotFoundError:
+        from backend.app.schemas import Action
+
+    actions = {
+        "ONBOARDING": ("plan", "Start the maker workflow."),
+        "RECIPE_CAPTURED": ("check_recipe", "Validate recipe details."),
+        "RECIPE_CONFIRMED": ("draft_registration", "Prepare registration draft."),
+        "REG_DRAFTED": ("submit_registration", "Submit approved registration."),
+        "REG_SUBMITTING": ("submit_registration", "Retry registration submission."),
+        "REGISTERED": ("build_label", "Prepare product label."),
+        "LABEL_CHECKED": ("cost", "Calculate product costing."),
+        "COSTED": ("log_batch", "Record the production batch."),
+        "BATCH_LOGGED": ("draft_listing", "Prepare product listing."),
+        "LISTING_DRAFTED": ("publish_listing", "Publish approved listing."),
+    }
+
+    state = case.state
+    tool, note = actions.get(
+        state,
+        ("done", "No further workflow action."),
+    )
+
+    args = {}
+
+    if tool == "log_batch":
+        packs = (case.inputs or {}).get("packs")
+        if isinstance(packs, int) and not isinstance(packs, bool) and packs > 0:
+            args["packs"] = packs
+
+    return Action(tool=tool, args=args, note=note)
