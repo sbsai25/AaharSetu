@@ -137,3 +137,21 @@ def test_batch_never_logged_without_her_pack_count(client):
 def test_input_rejects_bad_counts(client):
     assert client.post("/agent/input", json={"packs": 0}, headers=H).status_code == 422
     assert client.post("/agent/input", json={}, headers=H).status_code == 422
+
+
+def test_invalid_pack_counts_pause_and_ask(client, monkeypatch):
+    from app import bridge
+    from app.runner import valid_packs
+    from app.schemas import Action
+
+    assert [valid_packs(v) for v in (24, 24.0, "24", " 7 ")] == [24, 24, 24, 7]
+    assert [valid_packs(v) for v in (None, 0, -5, 2.5, "abc", "", True, [3])] == [None] * 8
+
+    run_until(client, "COSTED", packs=None)
+    batches_before = len(client.get("/batches", headers=H).json())
+    for bad in ("abc", -5, 2.5, 0):
+        monkeypatch.setattr(bridge, "next_action", lambda case, bad=bad: Action(tool="log_batch", args={"packs": bad}))
+        out = step(client)  # no crash, no batch
+        assert out["case"]["state"] == "COSTED"
+        assert "not a whole number above 0" in out["case"]["history"][-1]["text"]
+    assert len(client.get("/batches", headers=H).json()) == batches_before

@@ -204,16 +204,33 @@ def t_cost(session, case, maker, args):
 ASK_PACKS = "Ask her how many packs she made (POST /agent/input {packs})."
 
 
+def valid_packs(value) -> int | None:
+    """A whole number above 0, or None. Never rounds: 2.5, "abc", -5, 0 and True are all None."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
+    if isinstance(value, str) and value.strip().isdigit():
+        value = int(value.strip())
+    return value if isinstance(value, int) and value > 0 else None
+
+
 def t_log_batch(session, case, maker, args):
-    """Never guesses the pack count: from next_action's args, else what she said (case.inputs), else ask."""
+    """Never guesses the pack count. Uses next_action's args["packs"], else what she said (case.inputs["packs"]).
+    Missing or invalid -> nothing is logged, the agent pauses in COSTED and asks her (once)."""
     product = _product(session, maker)
-    packs = args.get("packs") or case.inputs.get("packs")
-    if not packs:
-        if not case.history or case.history[-1]["text"] != ASK_PACKS:  # ask once, not on every step
-            note(case, "message", ASK_PACKS, ok=False)
+    given = args.get("packs")
+    if given is None:  # also covers next_action sending {"packs": None}
+        given = case.inputs.get("packs")
+    packs = valid_packs(given)
+    if packs is None:
+        bad = "" if given is None else f"Pack count {given!r} is not a whole number above 0. "
+        text = bad + ASK_PACKS
+        if not case.history or case.history[-1]["text"] != text:  # ask once, not on every step
+            note(case, "message", text, ok=False)
         return
     try:
-        batch = ledger.create_batch(session, product, int(packs))
+        batch = ledger.create_batch(session, product, packs)
     except ledger.PossibleDuplicate as dup:
         note(case, "message", f"Batch {dup.existing.batch_no} was already logged today. "
                               "Ask her if this is a new batch.", ok=False)
