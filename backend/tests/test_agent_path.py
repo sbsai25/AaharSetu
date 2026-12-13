@@ -105,7 +105,10 @@ def test_approval_rules(client):
     assert client.get("/approvals/999", headers=H).status_code == 404
 
 
-def test_modules_report_fakes_until_teammates_push(client):
+def test_modules_report_and_none_crash_on_import(client):
+    """Real or fake is fine; a teammate module that crashes on import is not (run this at every merge)."""
     mods = client.get("/dev/modules").json()
-    assert set(mods) >= {"p2.state_machine.next_action", "p4.allergens.lookup", "p4.costing.cost"}
-    assert all(m["source"] == "fake" and m["error"] is None for m in mods.values())
+    assert set(mods) >= {"p2.state_machine.next_action", "p2.agent.AaharSetuAgent", "p4.allergens.lookup",
+                         "p4.costing.cost"}
+    assert all(m["source"] in ("real", "fake") for m in mods.values())
+    assert [k for k, m in mods.items() if m["error"]] == []

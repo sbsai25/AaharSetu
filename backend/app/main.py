@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from sqlmodel import Session  # noqa: E402
 
 from app.db import engine, init_db  # noqa: E402
-from app.routers import agent, approvals, batches, core, dev, public  # noqa: E402
+from app.routers import agent, approvals, batches, core, dev, public, voice  # noqa: E402
 from app.seed import is_empty, load_seed  # noqa: E402
 
 
@@ -40,5 +40,6 @@ app.include_router(batches.router)
 app.include_router(public.router)
 app.include_router(agent.router)
 app.include_router(approvals.router)
+app.include_router(voice.router)
 if os.getenv("DEV_ROUTES", "1") == "1":
     app.include_router(dev.router)

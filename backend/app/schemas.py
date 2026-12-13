@@ -108,6 +108,10 @@ class VoidIn(BaseModel):
     reason: str = Field(min_length=3)
 
 
+class RecallIn(BaseModel):
+    reason: str = Field(min_length=3)  # in her words, e.g. "ಹುಳು ಬಂದಿದೆ" / "insects found"
+
+
 class DecisionIn(BaseModel):
     """Her answer on an approval card. `changed` = approved with her edits in `payload`."""
     decision: Literal["approved", "changed", "cancelled"]
@@ -143,4 +147,24 @@ class RecallBuyers(BaseModel):
     total_recorded_orders: int
     reachable_by_phone: int
     by_channel: list[BuyerGroup]
+    note: str
+
+
+class RecallMessage(BaseModel):
+    id: int
+    to_name: str
+    to_phone: Optional[str]
+    status: str  # pending | sent | failed
+    attempts: int
+    last_error: Optional[str] = None
+
+
+class RecallStatus(BaseModel):
+    """What the recall screen shows: one line per message, plus the buyers no message can reach."""
+    batch_id: int
+    code: str
+    batch_status: str
+    counts: dict[str, int]  # {"pending": n, "sent": n, "failed": n}
+    messages: list[RecallMessage]
+    not_reachable: list[dict]  # buyers with no phone, e.g. walk-in buyers at the fair
     note: str

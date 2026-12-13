@@ -5,6 +5,7 @@ from sqlalchemy.pool import StaticPool
 from sqlmodel import Session, SQLModel, create_engine
 
 from app import models  # noqa: F401
+from app.connectors import mock_whatsapp
 from app.db import get_session
 from app.main import app
 from app.seed import load_seed
@@ -35,3 +36,8 @@ def client(engine):
     app.dependency_overrides[get_session] = _session
     yield TestClient(app)  # not used as a context manager, so the real DB file is never touched
     app.dependency_overrides.clear()
+
+
+@pytest.fixture(autouse=True)
+def _fresh_whatsapp_mock():
+    mock_whatsapp.forget_all()  # the mock remembers delivered keys in memory; start each test clean

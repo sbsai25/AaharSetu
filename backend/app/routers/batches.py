@@ -1,4 +1,4 @@
-"""Batch log, void, and the recall query."""
+"""Batch log, void, the recall query, and starting / following a recall."""
 from typing import Optional
 
 from fastapi import APIRouter, Depends
@@ -6,10 +6,12 @@ from sqlmodel import Session, select
 
 from app.db import get_session
 from app.deps import api_error, current_maker, own_product
+from app import runner
 from app.ledger import batches as ledger
+from app.ledger import outbox
 from app.ledger.recall import recorded_buyers
-from app.models import Batch, Maker, Product
-from app.schemas import BatchIn, RecallBuyers, VoidIn
+from app.models import Approval, Batch, BatchStatus, Maker, MessageStatus, Product
+from app.schemas import BatchIn, RecallBuyers, RecallIn, RecallMessage, RecallStatus, VoidIn
 
 router = APIRouter(prefix="/batches", tags=["batches"])
 
@@ -62,3 +64,51 @@ def void(batch_id: int, body: VoidIn, maker: Maker = Depends(current_maker), ses
 @router.get("/{batch_id}/buyers", response_model=RecallBuyers)
 def buyers(batch_id: int, maker: Maker = Depends(current_maker), session: Session = Depends(get_session)):
     return recorded_buyers(session, own_batch(session, maker, batch_id))
+
+
+@router.post("/{batch_id}/recall", response_model=Approval, status_code=201)
+def start_recall(batch_id: int, body: RecallIn, maker: Maker = Depends(current_maker),
+                 session: Session = Depends(get_session)):
+    """Drafts the recall approval card. Nothing is sent until she approves it (POST /approvals/{id})
+    and the next POST /agent/step runs. **409** if the batch isn't active or another card is open."""
+    batch = own_batch(session, maker, batch_id)
+    try:
+        return runner.start_recall(session, maker, batch, body.reason)
+    except runner.RecallRefused as err:
+        raise api_error(409, err.code, str(err))
+    except runner.StepError as err:
+        raise api_error(404, "case_not_found", str(err))
+
+
+def _recall_status(session: Session, batch: Batch) -> RecallStatus:
+    _, unreachable = outbox.recipients(session, batch)
+    msgs = outbox.messages(session, batch.id)
+    c = outbox.counts(session, batch.id)
+    if not msgs:
+        text = "No recall messages for this batch."
+    elif c["pending"]:
+        text = "Some messages are not delivered yet. They are retried at the next agent step."
+    elif c["failed"]:
+        text = "Some buyers could not get WhatsApp: call them."
+    else:
+        text = "Every reachable buyer was messaged."
+    return RecallStatus(
+        batch_id=batch.id, code=batch.code, batch_status=BatchStatus(batch.status).value, counts=c,
+        messages=[RecallMessage(id=m.id, to_name=m.to_name, to_phone=m.to_phone, status=MessageStatus(m.status).value, attempts=m.attempts,
+                                last_error=m.last_error) for m in msgs],
+        not_reachable=unreachable, note=text,
+    )
+
+
+@router.get("/{batch_id}/recall", response_model=RecallStatus)
+def recall_status(batch_id: int, maker: Maker = Depends(current_maker), session: Session = Depends(get_session)):
+    """Each recall message with its status (sent / pending / failed). The recall screen polls this."""
+    return _recall_status(session, own_batch(session, maker, batch_id))
+
+
+@router.post("/{batch_id}/recall/retry", response_model=RecallStatus)
+def retry_recall(batch_id: int, maker: Maker = Depends(current_maker), session: Session = Depends(get_session)):
+    """The "Try again" button: one more sending pass over the pending messages. Failed ones stay failed."""
+    batch = own_batch(session, maker, batch_id)
+    outbox.send_pending(session, batch.id)
+    return _recall_status(session, batch)

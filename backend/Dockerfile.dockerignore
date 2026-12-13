@@ -1,0 +1,11 @@
+# Used by `docker build -f backend/Dockerfile .` (BuildKit reads <Dockerfile>.dockerignore).
+**/.venv
+**/venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.env
+**/*.db
+outputs
+frontend
+.git

@@ -19,14 +19,14 @@ The functions each folder must provide, and their exact names, are in `contracts
 
 ## Run the backend
 
-Needs Python 3.11 or newer.
+Needs Python 3.11 or newer, and **ffmpeg** on the PATH for voice (Windows: `winget install ffmpeg`).
 
 ```bash
 cd backend
 python -m venv .venv
 # Windows:  .venv\Scripts\activate        Mac/Linux:  source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env          # then add your keys
+cp .env.example .env          # then add your keys (SARVAM_API_KEY, GEMINI_API_KEY for voice)
 uvicorn app.main:app --reload
 ```
 
@@ -43,7 +43,8 @@ Every request uses the header `X-Demo-User: lakshmi` (there is no real login in 
 
 - API base `http://localhost:8000`; try every call at `/docs`. Send `X-Demo-User: lakshmi`.
 - Public QR page route: `/b/:code` → `GET /public/batch/{code}` (no header). Try `CP13-R9WX`.
-- To see the red RECALLED banner before the recall flow exists (Day 4): `POST /dev/batches/3/status` with `{"status": "recalled"}`; undo with `POST /dev/reset`.
+- Recall (batch 13 has id 3): `POST /batches/3/recall` `{"reason": "..."}` → approval card → `POST /approvals/{id}` `{"decision": "approved"}` → `POST /agent/step` sends → `GET /batches/3/recall` shows each message sent / pending / failed. Undo with `POST /dev/reset`.
+- Voice recipe: `POST /voice/recipe` → answer questions with `POST /voice/recipe/answer` → `POST /voice/recipe/confirm`. Needs P2's code merged and the API keys; otherwise it answers 503 `voice_unavailable`.
 
 ## Demo data
 

@@ -1,6 +1,6 @@
 """Recall query: every recorded buyer of a batch, grouped by sales channel.
 
-Sending the recall messages (outbox + approval) is added on Day 4.
+Sending the recall messages is in app/ledger/outbox.py and app/runner.py (start_recall).
 """
 from collections import defaultdict
 
@@ -44,7 +44,7 @@ def recorded_buyers(session: Session, batch: Batch) -> RecallBuyers:
 
 
 def mark_recalled(session: Session, batch: Batch) -> Batch:
-    """Call only after her recall approval (wired up on Day 4)."""
+    """Call only after her recall approval (runner._send_recall does)."""
     batch.status = BatchStatus.recalled
     session.add(batch)
     session.commit()

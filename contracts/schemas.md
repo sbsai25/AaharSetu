@@ -149,9 +149,18 @@ Base URL in development: `http://localhost:8000`. Interactive docs: `http://loca
 | `GET /public/batch/{code}` | **No header needed.** What the QR page shows (no buyer data) | Day 1 |
 | `POST /products/{id}/recipe/confirm` | She confirms the recipe card. **409** `missing_quantity` while any `qty_g` is null | Day 2 |
 | `GET /agent/case` | The agent case and history (AgentLog polls this) | Day 2 |
-| `POST /agent/step` | Run **one** agent step and save the case. Returns `{did, case}`; `did` is the tool run, or `wait_approval` / `use_decision` / `done`. Call again after each step and after she answers a card | Day 2 |
+| `POST /agent/step` | Run **one** agent step and save the case. Returns `{did, case}`; `did` is the tool run, or `wait_approval` / `use_decision` / `send_recall` (retrying recall messages) / `resume_plan` (recall finished, back to the plan) / `done`. Call again after each step and after she answers a card | Day 2 |
 | `GET /approvals/{id}` · `POST /approvals/{id}` | Read / decide an approval `{decision: approved|changed|cancelled, payload?}`. `changed` needs `payload`. **409** `already_decided` | Day 2 |
-| `POST /voice/stt` | Audio → transcript (P2) | Day 2 |
+| `POST /batches/{id}/recall` | She starts a recall `{reason}`. Returns the **recall approval card** (recipients, buyers with no phone, the message in Kannada + English). Nothing is sent yet. **409** `batch_recalled` / `batch_void` / `approval_pending` | 13 Dec |
+| `GET /batches/{id}/recall` | The recall screen: every message with `status` sent / pending / failed, `counts`, and `not_reachable` buyers (no phone) | 13 Dec |
+| `POST /batches/{id}/recall/retry` | "Try again" button: one more sending pass over pending messages | 13 Dec |
+| `POST /voice/stt` | Multipart `audio` (+ `lang`, default `kn`) → `{text, language_code, duration_seconds}` (P2's Sarvam code) | 13 Dec |
+| `POST /voice/recipe` | Start the spoken recipe talk: multipart `audio` **or** form field `transcript`. Returns `RecipeTalk` (state, recipe, `clarification_questions`, Kannada `spoken_response`, `readback_url`) | 13 Dec |
+| `GET /voice/recipe` | The current recipe talk | 13 Dec |
+| `POST /voice/recipe/answer` | Her answer to a question, or a spoken correction: `audio` or `transcript` | 13 Dec |
+| `PUT /voice/recipe` | Edits typed on the recipe card `{recipe}` | 13 Dec |
+| `POST /voice/recipe/confirm` | She says yes → saved as a new **confirmed** recipe version `{product_id?}`. **409** `missing_quantity` / `missing_yield` | 13 Dec |
+| `GET /voice/recipe/readback` | The Kannada read-back as WAV | 13 Dec |
 | `POST /dev/reset` | Wipe and reload the demo data | Day 1 |
 | `GET /dev/modules` | Which P2/P4 functions are real and which are still the backend's fakes | Day 2 |
 
@@ -187,12 +196,24 @@ person2_ai.llm.extraction.extract_recipe(text: str) -> RecipeDraft              
 person2_ai.voice.units.to_grams(qty: float, unit: str, ingredient: str) -> float | None  # new file; None = unknown unit → ask
 person2_ai.agent.state_machine.next_action(case: AgentCase) -> Action                    # pure function, no LLM
 ```
+**What P2 actually built (13 Dec), and how the backend uses it.** P2 wrote a recipe *conversation* agent rather than the functions above, so the backend adapts in `backend/app/bridge.py` and `backend/app/routers/voice.py`:
+```python
+person2_ai.voice.stt.transcribe_audio(audio_path: str, language_code="kn-IN") -> dict   # used by POST /voice/stt
+person2_ai.agent.agent.AaharSetuAgent()   # one per maker; process_transcript/process_audio, process_clarification_*,
+                                          # process_correction_*, submit_clarifications, correct_recipe, confirm_recipe, get_status
+```
+On confirm, the backend keeps only `name, name_kn, qty_g, sub_ingredients, confidence` and drops P2's `allergen_status` unless it is `"confirmed"`, so the backend + P4 allergen check still decides, and an unknown ingredient still blocks the label.
+`next_action(case)` (the plan-level agent: register → label → cost → batch → list) **does not exist in P2's code**; the backend's table in `app/fakes.py` runs the plan. P2 to say whether they will provide it or the table stays.
+
 `RecipeDraft.ingredients` is a list of `Ingredient`: `qty_g = None` when she didn't say an amount (the agent asks), and `confidence` below 0.75 is highlighted on the confirm card. Unit conversion uses a fixed table, never the LLM.
 
 **P3 – connectors** (`backend/app/connectors`), all return `"mock": true`
 ```python
 connectors.mock_foscos.submit(application: dict) -> dict   # application["attempt"] 1 raises ConnectorError(503); later {application_no, registration_no}
 connectors.mock_ondc.list_product(listing: dict) -> dict   # {listing_id}          (built 5 Dec)
-connectors.mock_lab.book(test: str) -> dict                # {slot}
-connectors.mock_whatsapp.send(message: OutboxMessage) -> dict  # writes to the outbox, {status}
+connectors.mock_lab.book(test: str) -> dict                # "shelf_life" | "nutrition" -> {slot, lab, booking_ref}   (built 13 Dec)
+connectors.mock_whatsapp.send(message: OutboxMessage) -> dict  # {status: "sent", provider_id}; raises ConnectorError 400 (never works) or 504 (retry)   (built 13 Dec)
+```
+Recall sending lives in `backend/app/ledger/outbox.py`: rows are written first, then sent one by one (committed after each), max 3 attempts. In the batch 13 demo the shop's number is "not on WhatsApp" (failed) and Shalini's phone is off on the first try (pending, then sent on the next step): **5 sent, 1 pending, 1 failed**, then **6 sent, 1 failed**.
+```
 ```

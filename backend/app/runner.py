@@ -16,6 +16,8 @@ from sqlmodel import Session, select
 from app import bridge
 from app.connectors import ConnectorError, mock_foscos, mock_ondc
 from app.ledger import batches as ledger
+from app.ledger import outbox
+from app.ledger.recall import mark_recalled
 from app.models import (AgentCase, Approval, ApprovalKind, ApprovalStatus, Batch, BatchStatus, IngredientPrice,
                         Maker, PriceSource, Product, Recipe)
 
@@ -245,6 +247,89 @@ TOOLS = {
 }
 
 
+# ---- recall (started by her, not by the plan) ----
+
+class RecallRefused(Exception):
+    """She can't start this recall right now. `code` goes into the API error."""
+
+    def __init__(self, code: str, message: str):
+        super().__init__(message)
+        self.code = code
+
+
+def start_recall(session: Session, maker: Maker, batch: Batch, reason: str) -> Approval:
+    """Drafts the recall card: who will be messaged, who can't be, and the message. Nothing is sent yet."""
+    case = get_case(session, maker)
+    status = BatchStatus(batch.status)
+    if status != BatchStatus.active:
+        raise RecallRefused(f"batch_{status.value}", f"Batch {batch.batch_no} is already {status.value}.")
+    if case.pending_approval_id is not None:
+        pending = session.get(Approval, case.pending_approval_id)
+        if pending is not None and pending.status == ApprovalStatus.pending:
+            raise RecallRefused("approval_pending", f"Answer the open {ApprovalKind(pending.kind).value} card first.")
+        if pending is not None:  # she answered a card the agent hasn't acted on yet: act on it first
+            _use_decision(session, case, pending)
+        case.pending_approval_id = None
+
+    product = session.get(Product, batch.product_id)
+    people, unreachable = outbox.recipients(session, batch)
+    text = outbox.recall_text(maker, product, batch, reason)
+    payload = {
+        "batch_id": batch.id, "batch_no": batch.batch_no, "code": batch.code, "reason": reason,
+        "message_kn": text["kn"], "message_en": text["en"],
+        "recipients": people, "not_reachable": unreachable,
+        "previous_state": case.state,  # where the agent goes back to if she cancels
+    }
+    ask_approval(session, case, "recall", payload,
+                 f"Recall of batch {batch.batch_no} drafted: {len(people)} buyers to message, "
+                 f"{len(unreachable)} with no phone. Waiting for her OK.")
+    case.state = "RECALL_DRAFTED"
+    save(session, case)
+    return session.get(Approval, case.pending_approval_id)
+
+
+def _send_recall(session: Session, case: AgentCase, approval: Approval) -> None:
+    """After her OK: mark the batch recalled (QR page turns red), queue every message, do one sending pass."""
+    p = approval.payload
+    batch = session.get(Batch, p["batch_id"])
+    mark_recalled(session, batch)
+    note(case, "tool_call", f"Batch {batch.batch_no} marked RECALLED. Scanning its QR now shows the warning.")
+    outbox.enqueue_recall(session, batch, p["recipients"], p["message_kn"] + "\n\n" + p["message_en"])
+    session.commit()  # the outbox rows are saved before the first message goes out
+    _note_counts(case, batch, outbox.send_pending(session, batch.id))
+    case.state = "RECALL_SENT"
+
+
+def _note_counts(case: AgentCase, batch: Batch, c: dict[str, int]) -> None:
+    text = f"Recall messages for batch {batch.batch_no}: {c['sent']} sent, {c['pending']} pending, {c['failed']} failed."
+    note(case, "tool_call", text, ok=c["pending"] == 0 and c["failed"] == 0)
+    if c["failed"]:
+        note(case, "message", "Some buyers could not get WhatsApp. Ask her to call them.", ok=False)
+
+
+def _retry_recall(session: Session, case: AgentCase) -> bool:
+    """In RECALL_SENT: one more sending pass if anything is still pending. False = nothing left to do."""
+    approval = last_approved(session, case, "recall")
+    batch = session.get(Batch, approval.payload["batch_id"])
+    if outbox.counts(session, batch.id)["pending"] == 0:
+        return False
+    _note_counts(case, batch, outbox.send_pending(session, batch.id))
+    return True
+
+
+def _state_before_recalls(session: Session, case: AgentCase) -> str | None:
+    """Where the plan was before the recall(s) interrupted it. None = the plan was already finished."""
+    recalls = session.exec(
+        select(Approval).where(Approval.case_id == case.id, Approval.kind == ApprovalKind.recall)
+        .order_by(Approval.id.desc())
+    ).all()
+    for approval in recalls:
+        prev = approval.payload.get("previous_state", "")
+        if not prev.startswith("RECALL_"):
+            return None if prev == "LISTED" else prev
+    return None
+
+
 # ---- approvals ----
 
 def _use_decision(session: Session, case: AgentCase, approval: Approval) -> None:
@@ -252,7 +337,9 @@ def _use_decision(session: Session, case: AgentCase, approval: Approval) -> None
     case.pending_approval_id = None
     if approval.status == ApprovalStatus.cancelled:
         note(case, "rejected", f"She cancelled the {kind}.", ok=False)
-        if AFTER_CANCELLED.get(kind):
+        if kind == "recall":
+            case.state = approval.payload.get("previous_state", case.state)
+        elif AFTER_CANCELLED.get(kind):
             case.state = AFTER_CANCELLED[kind]
         return
     changed = approval.status == ApprovalStatus.changed
@@ -261,6 +348,8 @@ def _use_decision(session: Session, case: AgentCase, approval: Approval) -> None
         product = _product(session, session.get(Maker, case.maker_id))
         product.current_price = float(approval.payload["new_price"])
         session.add(product)
+    if kind == "recall":
+        _send_recall(session, case, approval)
     if AFTER_APPROVED.get(kind):
         case.state = AFTER_APPROVED[kind]
 
@@ -281,6 +370,18 @@ def step(session: Session, maker: Maker) -> tuple[str, AgentCase]:
             case.pending_approval_id = None
         save(session, case)
         return "use_decision", case
+
+    if case.state == "RECALL_SENT":  # the plan is paused until every recall message is sent or failed
+        if _retry_recall(session, case):
+            save(session, case)
+            return "send_recall", case
+        resume = _state_before_recalls(session, case)
+        if resume is None:
+            return "done", case
+        case.state = resume
+        note(case, "message", "Recall finished. Back to the plan.")
+        save(session, case)
+        return "resume_plan", case
 
     action = bridge.next_action(case)
     if action.tool == "done":

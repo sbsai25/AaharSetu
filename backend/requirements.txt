@@ -4,3 +4,6 @@ sqlmodel>=0.0.50
 python-dotenv>=1.2
 httpx>=0.29
 pytest>=9.2
+python-multipart>=0.0.20
+# P2 (person2_ai): speech-to-text and text-to-speech. Also needs ffmpeg on the PATH.
+sarvamai>=0.1.50

@@ -142,3 +142,11 @@ def next_action(case) -> Action:
     tool = _NEXT_TOOL.get(case.state, "done")
     args = {"packs": 24} if tool == "log_batch" else {}  # the real agent takes this from her speech
     return Action(tool=tool, args=args, note="fake state machine")
+
+
+class VoiceUnavailable(Exception):
+    """P2's voice code isn't there. There is deliberately no fake transcript: a made-up recipe is worse than none."""
+
+
+def no_voice(*_args):
+    raise VoiceUnavailable("Voice is not available: P2's code is missing or failed to import. See GET /dev/modules.")

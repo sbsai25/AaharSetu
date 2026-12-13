@@ -11,7 +11,10 @@ logged and shown in /dev/modules, so one broken commit doesn't stop the demo ser
 """
 import importlib
 import logging
+import os
 import sys
+import tempfile
+from contextlib import contextmanager
 from datetime import date
 from functools import cache
 from pathlib import Path
@@ -20,6 +23,7 @@ from typing import Any, Callable
 from pydantic import BaseModel
 
 from app import fakes
+from app.fakes import VoiceUnavailable  # noqa: F401  (routers catch it from here)
 from app.schemas import Action, AllergenInfo, CostBreakdown, Label, RuleFlag
 
 log = logging.getLogger("aaharsetu.bridge")
@@ -36,6 +40,9 @@ _SPECS: dict[str, tuple[str, str, Callable]] = {
     "p4.rules_engine.upcoming": ("person4_compliance.rules_engine", "upcoming", fakes.upcoming),
     "p4.costing.cost": ("person4_compliance.costing", "cost", fakes.cost),
     "p2.state_machine.next_action": ("person2_ai.agent.state_machine", "next_action", fakes.next_action),
+    # P2 built these instead of the contract's voice.asr.transcribe / extract_recipe: adapted below.
+    "p2.voice.stt.transcribe_audio": ("person2_ai.voice.stt", "transcribe_audio", fakes.no_voice),
+    "p2.agent.AaharSetuAgent": ("person2_ai.agent.agent", "AaharSetuAgent", fakes.no_voice),
 }
 
 
@@ -106,3 +113,38 @@ def cost(product, recipe, prices, on_date: date) -> CostBreakdown:
 
 def next_action(case) -> Action:
     return _as(Action, _call("p2.state_machine.next_action", case))
+
+
+# ---- P2 voice (adapters: P2's functions take a file path and "kn-IN") ----
+
+def lang_code(lang: str) -> str:
+    """"kn" -> "kn-IN" (what Sarvam wants). Already-full codes pass through."""
+    return lang if "-" in lang else f"{lang}-IN"
+
+
+@contextmanager
+def audio_file(audio: bytes, suffix: str):
+    """Saves uploaded audio to a temp file, because P2's code reads a path. Deleted afterwards."""
+    fd, path = tempfile.mkstemp(suffix=suffix or ".webm")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(audio)
+        yield path
+    finally:
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+
+
+def transcribe(audio: bytes, suffix: str, lang: str = "kn") -> dict:
+    """Audio -> {"text", "language_code", "duration_seconds"}. Raises VoiceUnavailable or P2's error."""
+    with audio_file(audio, suffix) as path:
+        out = _call("p2.voice.stt.transcribe_audio", path, lang_code(lang))
+    return {"text": out.get("transcript", ""), "language_code": out.get("language_code"),
+            "duration_seconds": out.get("duration_seconds")}
+
+
+def new_recipe_agent():
+    """A fresh P2 recipe conversation (AaharSetuAgent). Raises VoiceUnavailable if P2's code isn't there."""
+    return _call("p2.agent.AaharSetuAgent")

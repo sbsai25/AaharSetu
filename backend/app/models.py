@@ -131,6 +131,7 @@ class OutboxMessage(SQLModel, table=True):
     text: str
     status: MessageStatus = MessageStatus.pending
     attempts: int = 0
+    last_error: Optional[str] = None  # e.g. "400: This number is not on WhatsApp."
     created_at: datetime = Field(default_factory=utcnow)
     sent_at: Optional[datetime] = None
 
