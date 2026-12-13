@@ -1,0 +1,29 @@
+pack_id: fssai_amendments_2026
+version: "source-reviewed-2026-12-13"
+source_title: "FSSAI Labelling and Display amendment notifications supplied by the project team"
+source_url: "https://www.fssai.gov.in/food-law/regulations/amendments/labelling-display"
+source_note: "The six supplied Gazette PDFs were inspected and summarized in docs/fssai_amendment_source_review.md. Notices are informational. Product-specific applicability is not inferred by this prototype. Expert review and consolidated-text reconciliation remain required."
+rules:
+  - id: FSSAI_2027_CHANGE_NOTICE
+    check: notice
+    applicability: "Multiple provisions; assess product category, package size, retail/non-retail status, fortified status and ingredient/additive composition."
+    effective_from: "2027-07-01"
+    severity: info
+    message_en: "The FSSAI Labelling and Display First Amendment Regulations, 2026 are effective from 1 July 2027. Review nutrition exemptions, small-package logo treatment, non-retail package information and applicable Schedule I/II declarations for this product."
+    upcoming_message_en: "Upcoming from 1 July 2027: FSSAI Labelling and Display First Amendment Regulations, 2026. Confirm whether the revised nutrition exemptions, package-logo provision, non-retail rules or Schedule I/II changes apply to this product."
+    message_kn: "2027 ಜುಲೈ 1ರಿಂದ ಜಾರಿಗೆ ಬರುವ FSSAI ತಿದ್ದುಪಡಿಗಳಲ್ಲಿ ಪೌಷ್ಟಿಕಾಂಶ ವಿನಾಯಿತಿಗಳು, ಸಣ್ಣ ಪ್ಯಾಕೇಜಿನ ಲೋಗೋ ನಿಯಮಗಳು ಮತ್ತು ಚಿಲ್ಲರೆ-ಅಲ್ಲದ ಪ್ಯಾಕೇಜಿನ ನಿಯಮಗಳು ಅನ್ವಯಿಸುತ್ತವೆಯೇ ಪರಿಶೀಲಿಸಿ."
+    citation: "Food Safety and Standards (Labelling and Display) First Amendment Regulations, 2026; Gazette notification dated 24 March 2026; supplied file: Notification dt 24_03_2026_NRC.pdf; commencement clause 1(2)."
+    review_status: source_reviewed_expert_review_required
+    suggested_fix: "Before 1 July 2027, have a qualified reviewer determine product applicability and update structured product fields, rules and tests. Do not apply this notice as a blanket label requirement."
+
+  - id: FSSAI_2028_MILK_LOGO_NOTICE
+    check: notice
+    applicability: "Milk and milk products, including composite milk products as defined by the cited Food Products Standards and Food Additives Regulations."
+    effective_from: "2028-07-01"
+    severity: info
+    message_en: "From 1 July 2028, the specified Schedule I logo is required on applicable milk and milk products, including composite milk products. This is not a general requirement for all foods."
+    upcoming_message_en: "Upcoming from 1 July 2028: applicable milk and milk products, including composite milk products, must carry the prescribed Schedule I logo at the specified minimum size for the principal display panel area."
+    message_kn: "2028 ಜುಲೈ 1ರಿಂದ ಹಾಲು ಮತ್ತು ಹಾಲಿನ ಉತ್ಪನ್ನಗಳಿಗೆ ಅನ್ವಯಿಸುವ ನಿಗದಿತ ಲೋಗೋ ನಿಯಮವನ್ನು ಪರಿಶೀಲಿಸಿ. ಇದು ಎಲ್ಲಾ ಆಹಾರಗಳಿಗೆ ಅನ್ವಯಿಸುವುದಿಲ್ಲ."
+    citation: "Food Safety and Standards (Labelling and Display) Second Amendment Regulations, 2026; Gazette notification dated 6 November 2026; supplied file: FSS(Labelling and Display) - Milk logo.pdf; commencement clause 1(2) and Schedule I paragraph (3)."
+    review_status: source_reviewed_expert_review_required
+    suggested_fix: "If the product is an applicable milk product, implement the prescribed logo artwork and verify its dimensions against the principal display panel area before 1 July 2028."
