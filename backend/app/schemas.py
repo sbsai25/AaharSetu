@@ -45,6 +45,13 @@ class Label(BaseModel):
     fssai_no: Optional[str] = None
     packer_address: str
     nutrition_per_100g: dict = {}
+    # P4 validation metadata is retained so the real rules engine can enforce blocks.
+    unknown_ingredients: list[str] = []
+    allergen_status: Optional[Literal["known", "unknown"]] = None
+    nutrition_status: Optional[str] = None
+    nutrition_coverage_pct: Optional[float] = None
+    weight_check: dict = {}
+    can_finalize: bool = False
     flags: list[RuleFlag] = []
 
 
