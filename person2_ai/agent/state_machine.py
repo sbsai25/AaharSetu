@@ -1,4 +1,4 @@
-
+﻿
 from enum import Enum
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -201,7 +201,9 @@ def next_action(case):
     """Return the next deterministic workflow action for the backend."""
     try:
         from app.schemas import Action
-    except ModuleNotFoundError:
+    except ModuleNotFoundError as error:
+        if error.name != "app":
+            raise
         from backend.app.schemas import Action
 
     actions = {
