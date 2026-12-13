@@ -5,7 +5,7 @@ P2 and P4 import these so every module speaks the same shapes.
 from datetime import date
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 AllergenStatus = Literal["known", "unknown", "confirmed"]
 Severity = Literal["error", "warning", "info", "upcoming"]
@@ -32,6 +32,10 @@ class RuleFlag(BaseModel):
 
 
 class Label(BaseModel):
+    # P4's label carries more fields than these (ingredient weights, unit, detected allergens...).
+    # They are kept, so P4's rules see the whole label when it is checked. Label is never a request body.
+    model_config = ConfigDict(extra="allow")
+
     product_name: str
     ingredients_desc_order: list[str]
     allergens: list[str]
@@ -45,6 +49,13 @@ class Label(BaseModel):
     fssai_no: Optional[str] = None
     packer_address: str
     nutrition_per_100g: dict = {}
+    # P4 validation metadata is retained so the real rules engine can enforce blocks.
+    unknown_ingredients: list[str] = []
+    allergen_status: Optional[Literal["known", "unknown"]] = None
+    nutrition_status: Optional[str] = None
+    nutrition_coverage_pct: Optional[float] = None
+    weight_check: dict = {}
+    can_finalize: bool = False
     flags: list[RuleFlag] = []
 
 
