@@ -6,3 +6,13 @@ __pycache__/
 *.env
 .vscode/
 .idea/
+
+# Generated audio files
+outputs/
+*.wav
+*.mp3
+*.m4a
+*.ogg
+
+# Local demo cache
+person2_ai/agent/demo_cache.json
