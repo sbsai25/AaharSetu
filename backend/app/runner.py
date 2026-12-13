@@ -201,15 +201,25 @@ def t_cost(session, case, maker, args):
     ask_approval(session, case, "price", payload, f"Suggest ₹{cb.suggested_price:.0f}. Waiting for her decision.")
 
 
+ASK_PACKS = "Ask her how many packs she made (POST /agent/input {packs})."
+
+
 def t_log_batch(session, case, maker, args):
+    """Never guesses the pack count: from next_action's args, else what she said (case.inputs), else ask."""
     product = _product(session, maker)
+    packs = args.get("packs") or case.inputs.get("packs")
+    if not packs:
+        if not case.history or case.history[-1]["text"] != ASK_PACKS:  # ask once, not on every step
+            note(case, "message", ASK_PACKS, ok=False)
+        return
     try:
-        batch = ledger.create_batch(session, product, int(args.get("packs", 0)) or 1)
+        batch = ledger.create_batch(session, product, int(packs))
     except ledger.PossibleDuplicate as dup:
         note(case, "message", f"Batch {dup.existing.batch_no} was already logged today. "
                               "Ask her if this is a new batch.", ok=False)
         return
     note(case, "tool_call", f"Batch {batch.batch_no} logged: {batch.packs} packs, code {batch.code}.")
+    case.inputs = {k: v for k, v in case.inputs.items() if k != "packs"}  # the next batch needs a new count
     case.state = "BATCH_LOGGED"
 
 
@@ -245,6 +255,15 @@ TOOLS = {
     "draft_listing": t_draft_listing,
     "publish_listing": t_publish_listing,
 }
+
+
+def give_input(session: Session, maker: Maker, values: dict) -> AgentCase:
+    """Stores what she said (e.g. packs) on the case, for next_action and the tools to use."""
+    case = get_case(session, maker)
+    case.inputs = {**case.inputs, **values}  # new dict so the JSON column is saved
+    note(case, "message", "She said: " + ", ".join(f"{k} = {v}" for k, v in values.items()) + ".")
+    save(session, case)
+    return case
 
 
 # ---- recall (started by her, not by the plan) ----

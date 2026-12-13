@@ -140,7 +140,8 @@ _NEXT_TOOL = {
 
 def next_action(case) -> Action:
     tool = _NEXT_TOOL.get(case.state, "done")
-    args = {"packs": 24} if tool == "log_batch" else {}  # the real agent takes this from her speech
+    packs = (case.inputs or {}).get("packs")
+    args = {"packs": packs} if tool == "log_batch" and packs else {}  # no count -> the runner asks her
     return Action(tool=tool, args=args, note="fake state machine")
 
 

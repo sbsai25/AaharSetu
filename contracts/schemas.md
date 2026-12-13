@@ -101,10 +101,11 @@ Conventions
 ### AgentCase
 ```json
 { "id": 1, "maker_id": 1, "state": "ONBOARDING", "plan": ["register", "label", "cost", "batch", "list"],
-  "pending_approval_id": null, "retries": 0,
+  "pending_approval_id": null, "retries": 0, "inputs": { "packs": 24 },
   "history": [ { "at": "2026-12-09T10:01:00Z", "kind": "tool_call", "text": "Submitting FSSAI form", "ok": false } ] }
 ```
 Saved to the database **after every step**, so it resumes after a crash.
+`inputs` *(new 13 Dec)*: what she told the agent, set by `POST /agent/input`. Today only `packs`. It is cleared after the batch is logged, so each batch needs a fresh count.
 States: `ONBOARDING → RECIPE_CAPTURED → RECIPE_CONFIRMED → REG_DRAFTED → REG_SUBMITTING → REGISTERED → LABEL_CHECKED → COSTED → BATCH_LOGGED → LISTING_DRAFTED → LISTED`, and from any later state `RECALL_DRAFTED → RECALL_SENT`.
 History `kind`: `"plan"` | `"tool_call"` | `"retry"` | `"approval_requested"` | `"approved"` | `"rejected"` | `"message"`.
 
@@ -119,6 +120,8 @@ History `kind`: `"plan"` | `"tool_call"` | `"retry"` | `"approval_requested"` | 
 ```json
 { "tool": "log_batch", "args": { "packs": 24 }, "note": "she said she made 24 packs" }
 ```
+`next_action` reads the pack count from `case.inputs["packs"]`. If it isn't there, return `log_batch` with no `packs`: the backend then asks her once and logs nothing (it never defaults to a number).
+`case` is the database object (attribute access: `case.state`, `case.inputs`, `case.history`), not a dict. The backend handles the recall states (`RECALL_DRAFTED`, `RECALL_SENT`) and pending approvals itself: `next_action` is not called then.
 `tool` is one of: `plan` · `check_recipe` · `draft_registration` · `submit_registration` · `build_label` · `cost` · `log_batch` · `draft_listing` · `publish_listing` · `done`.
 The backend (`backend/app/runner.py`) runs the tool, writes the history, asks for approvals and saves the case. While an approval is pending, the backend waits and `next_action` is not called.
 
@@ -150,6 +153,7 @@ Base URL in development: `http://localhost:8000`. Interactive docs: `http://loca
 | `POST /products/{id}/recipe/confirm` | She confirms the recipe card. **409** `missing_quantity` while any `qty_g` is null | Day 2 |
 | `GET /agent/case` | The agent case and history (AgentLog polls this) | Day 2 |
 | `POST /agent/step` | Run **one** agent step and save the case. Returns `{did, case}`; `did` is the tool run, or `wait_approval` / `use_decision` / `send_recall` (retrying recall messages) / `resume_plan` (recall finished, back to the plan) / `done`. Call again after each step and after she answers a card | Day 2 |
+| `POST /agent/input` | What she told the agent `{packs}` (P1 sends it after P2 turns "24 packets" into a number). Stored in `case.inputs` for the next step. Without it, `log_batch` asks her and logs nothing | 13 Dec |
 | `GET /approvals/{id}` · `POST /approvals/{id}` | Read / decide an approval `{decision: approved|changed|cancelled, payload?}`. `changed` needs `payload`. **409** `already_decided` | Day 2 |
 | `POST /batches/{id}/recall` | She starts a recall `{reason}`. Returns the **recall approval card** (recipients, buyers with no phone, the message in Kannada + English). Nothing is sent yet. **409** `batch_recalled` / `batch_void` / `approval_pending` | 13 Dec |
 | `GET /batches/{id}/recall` | The recall screen: every message with `status` sent / pending / failed, `counts`, and `not_reachable` buyers (no phone) | 13 Dec |

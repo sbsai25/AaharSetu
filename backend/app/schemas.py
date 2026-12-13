@@ -112,6 +112,11 @@ class RecallIn(BaseModel):
     reason: str = Field(min_length=3)  # in her words, e.g. "ಹುಳು ಬಂದಿದೆ" / "insects found"
 
 
+class AgentInput(BaseModel):
+    """Something she told the agent (by voice, turned into a number by P2, or typed). Only these keys exist."""
+    packs: Optional[int] = Field(None, gt=0)  # packs in the batch she just made
+
+
 class DecisionIn(BaseModel):
     """Her answer on an approval card. `changed` = approved with her edits in `payload`."""
     decision: Literal["approved", "changed", "cancelled"]

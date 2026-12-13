@@ -19,7 +19,9 @@ def approve_pending(client, case, decision="approved", payload=None):
     return r.json()
 
 
-def run_until(client, state, max_steps=30, on_approval=None):
+def run_until(client, state, max_steps=30, on_approval=None, packs=24):
+    if packs:  # as if she had said "I made 24 packets"
+        assert client.post("/agent/input", json={"packs": packs}, headers=H).status_code == 200
     for _ in range(max_steps):
         out = step(client)
         case = out["case"]
@@ -36,7 +38,8 @@ def run_until(client, state, max_steps=30, on_approval=None):
 def test_full_path_with_fakes(client):
     case = run_until(client, "LISTED")
 
-    kinds = [h["kind"] for h in case["history"]]
+    assert case["history"][0]["text"] == "She said: packs = 24."
+    kinds = [h["kind"] for h in case["history"]][1:]
     assert kinds[0] == "plan"
     assert "retry" in kinds  # FoSCoS mock fails once, the agent tries again
     assert kinds.count("approval_requested") == 4  # submission, label, price, listing
@@ -112,3 +115,25 @@ def test_modules_report_and_none_crash_on_import(client):
                          "p4.costing.cost"}
     assert all(m["source"] in ("real", "fake") for m in mods.values())
     assert [k for k, m in mods.items() if m["error"]] == []
+
+
+def test_batch_never_logged_without_her_pack_count(client):
+    case = run_until(client, "COSTED", packs=None)
+    batches_before = len(client.get("/batches", headers=H).json())
+    for _ in range(3):
+        out = step(client)
+        assert out["did"] == "log_batch" and out["case"]["state"] == "COSTED"
+    asks = [h for h in out["case"]["history"] if "how many packs" in h["text"]]
+    assert len(asks) == 1  # asked once, not on every step
+    assert len(client.get("/batches", headers=H).json()) == batches_before
+
+    r = client.post("/agent/input", json={"packs": 30}, headers=H)
+    assert r.status_code == 200 and r.json()["inputs"] == {"packs": 30}
+    out = step(client)
+    assert out["case"]["state"] == "BATCH_LOGGED" and out["case"]["inputs"] == {}
+    assert client.get("/batches", headers=H).json()[0]["packs"] == 30
+
+
+def test_input_rejects_bad_counts(client):
+    assert client.post("/agent/input", json={"packs": 0}, headers=H).status_code == 422
+    assert client.post("/agent/input", json={}, headers=H).status_code == 422

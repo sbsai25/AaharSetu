@@ -143,6 +143,7 @@ class AgentCase(SQLModel, table=True):
     plan: list[str] = Field(default_factory=list, sa_column=Column(JSON))
     pending_approval_id: Optional[int] = None
     history: list[dict[str, Any]] = Field(default_factory=list, sa_column=Column(JSON))
+    inputs: dict[str, Any] = Field(default_factory=dict, sa_column=Column(JSON))  # what she told the agent, e.g. {"packs": 24}
     retries: int = 0
     updated_at: datetime = Field(default_factory=utcnow)
 

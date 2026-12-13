@@ -7,6 +7,7 @@ from app import runner
 from app.db import get_session
 from app.deps import api_error, current_maker
 from app.models import AgentCase, Maker
+from app.schemas import AgentInput
 
 router = APIRouter(prefix="/agent", tags=["agent"])
 
@@ -20,6 +21,18 @@ class StepOut(BaseModel):
 def get_case(maker: Maker = Depends(current_maker), session: Session = Depends(get_session)):
     try:
         return runner.get_case(session, maker)
+    except runner.StepError as err:
+        raise api_error(404, "case_not_found", str(err))
+
+
+@router.post("/input", response_model=AgentCase)
+def give_input(body: AgentInput, maker: Maker = Depends(current_maker), session: Session = Depends(get_session)):
+    """What she told the agent, e.g. {"packs": 24} after "I made 24 packets today". Used at the next step."""
+    values = body.model_dump(exclude_none=True)
+    if not values:
+        raise api_error(422, "nothing_given", "Send at least one value, e.g. {\"packs\": 24}.")
+    try:
+        return runner.give_input(session, maker, values)
     except runner.StepError as err:
         raise api_error(404, "case_not_found", str(err))
 
