@@ -2,7 +2,10 @@
 from __future__ import annotations
 from pathlib import Path
 import csv
-from rules.allergens import resolve_recipe_allergens
+try:
+    from person4_compliance.rules.allergens import resolve_recipe_allergens
+except ModuleNotFoundError:
+    from rules.allergens import resolve_recipe_allergens
 
 DATA = Path(__file__).resolve().parents[1] / "data" / "ifct_subset.csv"
 NUTRIENTS = ("energy_kcal", "protein_g", "carbs_g", "fat_g")

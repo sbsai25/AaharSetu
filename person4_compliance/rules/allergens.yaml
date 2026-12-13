@@ -1,6 +1,9 @@
 # Prototype ingredient map. Commercial compound products must be checked against their bought-pack ingredient list.
 # An item absent from this map is UNKNOWN and blocks final label approval.
 aliases:
+  asafoetida (compounded hing): hing
+  dry coconut (copra): dry coconut
+  dry red chilli (byadagi): dried red chilli
   kadale beeja: groundnut
   kadlekai: groundnut
   shenga: groundnut
@@ -20,6 +23,12 @@ aliases:
   asafoetida: hing
   perungayam: hing
 ingredients:
+  gum arabic:
+    allergens: []
+
+  asafoetida resin:
+    allergens: []
+    note: Pure resin entry; verify the purchased product composition.
   groundnut:
     allergens: [peanut]
     note: Peanut/groundnut is a declared allergen category; verify cross-contact.
