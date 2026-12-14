@@ -1,34 +1,12 @@
 import React, { useState } from 'react';
-import { ArrowRight, CalendarClock, Check, CheckCircle2, ClipboardList, History, ListChecks, Mic, Package, QrCode, ScrollText, ShieldCheck, Store, Wallet } from 'lucide-react';
+import { ArrowRight, CalendarClock, Check, CheckCircle2, ClipboardList, History, Mic, Package, QrCode } from 'lucide-react';
 import { DataList, Ingredients, rupees, statusLabel } from './ui.jsx';
 
-const stages = [
-  ['Recipe', 'ಪಾಕವಿಧಾನ', Mic], ['Registration', 'ನೋಂದಣಿ', ScrollText], ['Label review', 'ಲೇಬಲ್ ಪರಿಶೀಲನೆ', ShieldCheck],
-  ['Costing', 'ವೆಚ್ಚ', Wallet], ['Batch logging', 'ಬ್ಯಾಚ್ ದಾಖಲೆ', Package], ['Listing', 'ಪಟ್ಟಿ', Store],
-];
-const stateIndex = {
-  ONBOARDING: 0, RECIPE_CAPTURED: 0, RECIPE_CONFIRMED: 1, REG_DRAFTED: 1, REG_SUBMITTING: 1, REGISTERED: 2,
-  LABEL_CHECKED: 3, COSTED: 4, BATCH_LOGGED: 5, LISTING_DRAFTED: 5, LISTED: 6,
-};
 const approvalNames = { submission: 'Registration', label: 'Label', price: 'Price', listing: 'ONDC listing', recall: 'Batch recall' };
 const approvalTitlesKn = {
   submission: 'ನೋಂದಣಿಗೆ ಒಪ್ಪಿಗೆ', label: 'ಲೇಬಲ್‌ಗೆ ಒಪ್ಪಿಗೆ', price: 'ಬೆಲೆಗೆ ಒಪ್ಪಿಗೆ',
   listing: 'ONDC ಪಟ್ಟಿಗೆ ಒಪ್ಪಿಗೆ', recall: 'ಬ್ಯಾಚ್ ಹಿಂಪಡೆಯಲು ಒಪ್ಪಿಗೆ',
 };
-
-export function Roadmap({ agentCase, kn, open }) {
-  const stage = stateIndex[agentCase?.state];
-  return <aside className="card roadmap">
-    <div className="side-head"><div className="head-icon"><ListChecks size={20}/></div><h2>{kn ? 'ನಿಮ್ಮ ಕಾರ್ಯಯೋಜನೆ' : 'Your workflow'}</h2></div>
-    <ol>{stages.map(([label, kannada, Icon], index) => <li key={label} className={index === stage ? 'current' : index < stage ? 'done' : ''} aria-current={index === stage ? 'step' : undefined}>
-      <span className="step-icon">{index < stage ? <Check size={17}/> : <Icon size={17}/>}</span>
-      <span>{kn ? kannada : label}</span>
-      {index === stage && <small>{kn ? 'ಈಗ' : 'Current'}</small>}
-    </li>)}</ol>
-    {agentCase?.state.startsWith('RECALL_') && <p className="warning">{kn ? 'ಹಿಂಪಡೆಯುವಿಕೆ ಪ್ರಗತಿಯಲ್ಲಿದೆ' : 'Recall in progress'}</p>}
-    {open && <button className="secondary full" onClick={open}>{kn ? 'ಕಾರ್ಯಯೋಜನೆ ತೆರೆಯಿರಿ' : 'Open workflow'} <ArrowRight size={17}/></button>}
-  </aside>;
-}
 
 export function Activity({ agentCase }) {
   const history = agentCase?.history || [];
