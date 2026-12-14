@@ -63,6 +63,10 @@ def show_talk(talk: dict) -> None:
         print(f"      ? {q.get('question_kn') or q.get('question') or q if isinstance(q, dict) else q}")
     if talk.get("error"):
         print(f"      error: {talk['error']}")
+    if "ai_calls" in talk:  # the backend's AI memory: answers reused cost no Gemini tokens
+        reused = talk.get("ai_reused", 0)
+        print(f"      Gemini calls: {talk['ai_calls']}, reused from memory: {reused}"
+              f"{'  (no tokens used)' if reused and not talk['ai_calls'] else ''}")
 
 
 def main() -> int:

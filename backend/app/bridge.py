@@ -297,3 +297,117 @@ def transcribe(audio: bytes, suffix: str, lang: str = "kn") -> dict:
 def new_recipe_agent():
     """A fresh P2 recipe conversation (AaharSetuAgent). Raises VoiceUnavailable if P2's code isn't there."""
     return _call("p2.agent.AaharSetuAgent")
+
+
+# ---- AI memory: never pay Gemini twice for the same question (mentor's suggestion, 14 Dec) ----
+#
+# P2's agent asks Gemini three things: extract the recipe from what she said, understand her answer
+# to a question, understand her correction. Before each one we look in the AiAnswer table for the
+# exact same question (same call, same words, same recipe state). Found: that saved answer is used,
+# no Gemini call. Not found: Gemini is called and a good answer is saved for next time.
+# P2's code is not changed: the three functions are wrapped where P2's agent looks them up.
+# Off with AI_MEMORY=0. Only used inside `with ai_memory(session):` (the voice routes).
+
+import copy  # noqa: E402
+import contextvars  # noqa: E402
+import hashlib  # noqa: E402
+import json  # noqa: E402
+
+# (module, function, kind). The agent imports extract_recipe into its own module, and imports the
+# other two from their modules each time it calls them, so those are the places to wrap.
+_AI_FUNCTIONS = [
+    ("person2_ai.agent.agent", "extract_recipe", "extract"),
+    ("person2_ai.llm.clarification", "interpret_clarification", "clarify"),
+    ("person2_ai.llm.correction", "interpret_correction", "correct"),
+]
+_WRAPPED = "_aaharsetu_ai_memory"  # marks a function we already wrapped
+_memory: contextvars.ContextVar[dict | None] = contextvars.ContextVar("ai_memory", default=None)
+
+
+def ai_memory_on() -> bool:
+    return os.getenv("AI_MEMORY", "1") != "0"
+
+
+def _ai_key(kind: str, args: tuple, kwargs: dict) -> str:
+    """Same call + same inputs -> same key. Extra spaces in what she said don't make a new question."""
+    def norm(v):
+        return " ".join(v.split()) if isinstance(v, str) else v
+    inputs = {"args": [norm(a) for a in args], "kwargs": {k: norm(v) for k, v in kwargs.items()}}
+    text = kind + "\n" + json.dumps(inputs, sort_keys=True, ensure_ascii=False, default=str)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _worth_saving(kind: str, result: Any) -> bool:
+    """Only good answers are saved, so a failed or unsure answer is asked again next time."""
+    if not isinstance(result, dict):
+        return False
+    if kind == "extract":
+        return bool(result.get("ingredients"))
+    return bool(result.get("success"))
+
+
+def _heard(args: tuple, kwargs: dict) -> str:
+    said = kwargs.get("transcript") or next((a for a in args if isinstance(a, str)), "")
+    return " ".join(str(said).split())[:300]
+
+
+def _remembering(fn: Callable, kind: str) -> Callable:
+    from sqlmodel import select
+
+    from app.models import AiAnswer, utcnow  # here, so bridge doesn't import the tables at start-up
+
+    def wrapper(*args, **kwargs):
+        mem = _memory.get()
+        if mem is None or not ai_memory_on():
+            return fn(*args, **kwargs)  # outside the voice routes (P2's own tests, scripts): unchanged
+        session = mem["session"]
+        key = _ai_key(kind, args, kwargs)
+        saved = session.exec(select(AiAnswer).where(AiAnswer.key == key)).first()
+        if saved is not None:
+            saved.reused += 1
+            saved.last_used_at = utcnow()
+            session.add(saved)
+            session.commit()
+            mem["ai_reused"] += 1
+            return copy.deepcopy(saved.result)  # a copy: the agent edits what it gets back
+
+        mem["ai_calls"] += 1
+        result = fn(*args, **kwargs)  # errors go up as before and nothing is saved
+        if _worth_saving(kind, result):
+            try:
+                stored = json.loads(json.dumps(result, ensure_ascii=False, default=str))
+                session.add(AiAnswer(key=key, kind=kind, heard=_heard(args, kwargs), result=stored))
+                session.commit()
+            except Exception as err:  # noqa: BLE001  saving is a bonus; never break her conversation for it
+                session.rollback()
+                log.warning("AI answer not saved: %r", err)
+        return result
+
+    setattr(wrapper, _WRAPPED, True)
+    wrapper.__wrapped__ = fn
+    return wrapper
+
+
+def _install_ai_memory() -> None:
+    """Wraps whatever function is there now (the real one, or a test's stand-in). Safe to call often."""
+    for module_name, attr, kind in _AI_FUNCTIONS:
+        try:
+            module = importlib.import_module(module_name)
+        except Exception:  # noqa: BLE001  P2's code not there: nothing to wrap
+            continue
+        fn = getattr(module, attr, None)
+        if callable(fn) and not getattr(fn, _WRAPPED, False):
+            setattr(module, attr, _remembering(fn, kind))
+
+
+@contextmanager
+def ai_memory(session):
+    """Inside this block, P2's Gemini calls check saved answers first. Yields the counters:
+    {"ai_calls": Gemini calls made, "ai_reused": answers served from memory}."""
+    _install_ai_memory()
+    mem = {"session": session, "ai_calls": 0, "ai_reused": 0}
+    token = _memory.set(mem)
+    try:
+        yield mem
+    finally:
+        _memory.reset(token)

@@ -7,6 +7,11 @@ The conversation: POST /voice/recipe (she speaks the recipe) -> the agent asks f
 One conversation per maker, kept in memory: a server restart means she starts the recipe again.
 That's fine for a 2-minute conversation. The long-running plan (register, label, ...) is the agent
 case in the database and does survive a restart.
+
+AI memory (mentor's suggestion, 14 Dec): every step is saved as a VoiceTurn, like a chat history
+(GET /voice/history), and P2's Gemini calls check saved answers first (bridge.ai_memory), so the
+same question is never paid for twice. Each reply says how many Gemini calls it made (ai_calls)
+and how many answers it reused from memory (ai_reused).
 """
 import logging
 from pathlib import Path
@@ -20,7 +25,7 @@ from sqlmodel import Session, select
 from app import bridge
 from app.db import get_session
 from app.deps import api_error, current_maker, own_product
-from app.models import Maker, Product, Recipe
+from app.models import AiAnswer, Maker, Product, Recipe, VoiceTurn
 from app.routers.core import latest_recipe
 from app.schemas import Ingredient
 
@@ -49,6 +54,8 @@ class RecipeTalk(BaseModel):
     readback_url: Optional[str] = None  # GET this for the read-back audio
     tts_error: Optional[str] = None
     error: str = ""
+    ai_calls: int = 0  # Gemini calls made for this step
+    ai_reused: int = 0  # answers reused from memory instead (0 tokens)
 
 
 class RecipeEdits(BaseModel):
@@ -85,6 +92,25 @@ def _view(talk) -> RecipeTalk:
         readback_url="/voice/recipe/readback" if s.get("audio_path") else None,
         tts_error=s.get("tts_error"), error=s.get("error") or "",
     )
+
+
+def _save_turn(session: Session, maker: Maker, step: str, view: RecipeTalk, heard: str = "", mem=None) -> None:
+    """One line of the chat history. A new POST /voice/recipe starts a new conversation (talk_no)."""
+    last = session.exec(select(VoiceTurn).where(VoiceTurn.maker_id == maker.id)
+                        .order_by(VoiceTurn.id.desc())).first()
+    last_no = last.talk_no if last else 0
+    session.add(VoiceTurn(
+        maker_id=maker.id, talk_no=last_no + 1 if step == "start" or not last else last_no, step=step,
+        heard=" ".join((heard or "").split()), agent_state=view.state, agent_said=view.spoken_response,
+        questions_kn=view.clarification_questions_kn,
+        ai_calls=mem["ai_calls"] if mem else 0, ai_reused=mem["ai_reused"] if mem else 0,
+    ))
+    session.commit()
+
+
+def _with_counts(view: RecipeTalk, mem) -> RecipeTalk:
+    view.ai_calls, view.ai_reused = mem["ai_calls"], mem["ai_reused"]
+    return view
 
 
 def _talk(maker: Maker):
@@ -135,18 +161,21 @@ async def speech_to_text(audio: UploadFile = File(...), lang: str = Form("kn"),
 
 @router.post("/recipe", response_model=RecipeTalk)
 async def start_recipe(audio: Optional[UploadFile] = File(None), transcript: Optional[str] = Form(None),
-                       maker: Maker = Depends(current_maker)):
+                       maker: Maker = Depends(current_maker), session: Session = Depends(get_session)):
     """She speaks her recipe (audio) or it's typed (transcript). Starts a new conversation."""
     _need_one(audio, transcript)
     talk = _p2_call(bridge.new_recipe_agent)
     _talks[maker.id] = talk
     upload = await _read(audio)
-    if upload:
-        with bridge.audio_file(*upload) as path:
-            _p2_call(talk.process_audio, path)
-    else:
-        _p2_call(talk.process_transcript, transcript)
-    return _view(talk)
+    with bridge.ai_memory(session) as mem:
+        if upload:
+            with bridge.audio_file(*upload) as path:
+                _p2_call(talk.process_audio, path)
+        else:
+            _p2_call(talk.process_transcript, transcript)
+    view = _with_counts(_view(talk), mem)
+    _save_turn(session, maker, "start", view, view.transcript or transcript or "", mem)
+    return view
 
 
 @router.get("/recipe", response_model=RecipeTalk)
@@ -156,28 +185,36 @@ def recipe_status(maker: Maker = Depends(current_maker)):
 
 @router.post("/recipe/answer", response_model=RecipeTalk)
 async def answer(audio: Optional[UploadFile] = File(None), transcript: Optional[str] = Form(None),
-                 maker: Maker = Depends(current_maker)):
+                 maker: Maker = Depends(current_maker), session: Session = Depends(get_session)):
     """Her spoken or typed reply: an answer to the agent's question, or a correction on the read-back."""
     _need_one(audio, transcript)
     talk = _talk(maker)
     state = talk.get_status().get("state")
     if state == "needs_clarification":
         by_audio, by_text = talk.process_clarification_audio, talk.process_clarification_transcript
+        said_key = "clarification_transcript"
     elif state == "awaiting_confirmation":
         by_audio, by_text = talk.process_correction_audio, talk.process_correction_transcript
+        said_key = "correction_transcript"
     else:
         raise api_error(409, "voice_wrong_step", f"Nothing to answer: the recipe talk is '{state}'.")
     upload = await _read(audio)
-    if upload:
-        with bridge.audio_file(*upload) as path:
-            _p2_call(by_audio, path)
-    else:
-        _p2_call(by_text, transcript)
-    return _view(talk)
+    with bridge.ai_memory(session) as mem:
+        if upload:
+            with bridge.audio_file(*upload) as path:
+                _p2_call(by_audio, path)
+        else:
+            _p2_call(by_text, transcript)
+    view = _with_counts(_view(talk), mem)
+    memory = getattr(talk, "memory", None)
+    heard = transcript or (memory.recall(said_key, "") if memory is not None else "")
+    _save_turn(session, maker, "answer", view, heard, mem)
+    return view
 
 
 @router.put("/recipe", response_model=RecipeTalk)
-def edit_recipe(body: RecipeEdits, maker: Maker = Depends(current_maker)):
+def edit_recipe(body: RecipeEdits, maker: Maker = Depends(current_maker),
+                session: Session = Depends(get_session)):
     """Edits typed on the recipe card. The agent re-checks them and may ask again."""
     talk = _talk(maker)
     state = talk.get_status().get("state")
@@ -187,7 +224,9 @@ def edit_recipe(body: RecipeEdits, maker: Maker = Depends(current_maker)):
         _p2_call(talk.correct_recipe, body.recipe)
     else:
         raise api_error(409, "voice_wrong_step", f"The recipe can't be edited now: it is '{state}'.")
-    return _view(talk)
+    view = _view(talk)
+    _save_turn(session, maker, "edit", view, "(edited on the recipe card)")
+    return view
 
 
 @router.post("/recipe/confirm", response_model=Recipe)
@@ -220,6 +259,8 @@ def confirm(body: Optional[ConfirmIn] = None, maker: Maker = Depends(current_mak
     session.add(saved)
     session.commit()
     session.refresh(saved)
+    _save_turn(session, maker, "confirm", _view(talk), "(she said yes)")
+    session.refresh(saved)
     return saved
 
 
@@ -230,3 +271,30 @@ def readback(maker: Maker = Depends(current_maker)):
     if not path or not Path(path).is_file():
         raise api_error(404, "no_readback", "No read-back audio (TTS may have failed; see tts_error).")
     return FileResponse(path, media_type="audio/wav")
+
+
+@router.get("/history")
+def history(maker: Maker = Depends(current_maker), session: Session = Depends(get_session)):
+    """Her recipe conversations, step by step, like a chat history, and what the AI memory saved.
+
+    tokens: Gemini calls made vs answers reused from memory (each reuse is a call not paid for).
+    """
+    turns = session.exec(select(VoiceTurn).where(VoiceTurn.maker_id == maker.id).order_by(VoiceTurn.id)).all()
+    talks: dict[int, list] = {}
+    for t in turns:
+        talks.setdefault(t.talk_no, []).append({
+            "step": t.step, "heard": t.heard, "agent_state": t.agent_state, "agent_said": t.agent_said,
+            "questions_kn": t.questions_kn, "ai_calls": t.ai_calls, "ai_reused": t.ai_reused, "at": t.at,
+        })
+    calls = sum(t.ai_calls for t in turns)
+    reused = sum(t.ai_reused for t in turns)
+    return {
+        "conversations": [{"talk_no": n, "turns": ts} for n, ts in sorted(talks.items(), reverse=True)],
+        "ai_memory": {
+            "on": bridge.ai_memory_on(),
+            "gemini_calls": calls,
+            "answers_reused": reused,
+            "calls_saved_pct": round(100 * reused / (calls + reused)) if calls + reused else 0,
+            "answers_saved": len(session.exec(select(AiAnswer)).all()),  # shared by all makers
+        },
+    }

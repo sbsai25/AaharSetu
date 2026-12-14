@@ -156,3 +156,34 @@ class Approval(SQLModel, table=True):
     status: ApprovalStatus = ApprovalStatus.pending
     created_at: datetime = Field(default_factory=utcnow)
     decided_at: Optional[datetime] = None
+
+
+class AiAnswer(SQLModel, table=True):
+    """A saved Gemini answer, so the same question is never paid for twice (bridge.ai_memory).
+
+    key = hash of which call it was (extract | clarify | correct) and its exact inputs. Kept by
+    /dev/reset on purpose: saved answers aren't demo data, and a rehearsal after a reset reuses them.
+    """
+    id: Optional[int] = Field(default=None, primary_key=True)
+    key: str = Field(index=True, unique=True)
+    kind: str  # extract | clarify | correct
+    heard: str = ""  # what she said, shortened, so a person reading the table knows what this is
+    result: dict[str, Any] = Field(default_factory=dict, sa_column=Column(JSON))
+    reused: int = 0  # times this answer was served instead of calling Gemini
+    created_at: datetime = Field(default_factory=utcnow)
+    last_used_at: Optional[datetime] = None
+
+
+class VoiceTurn(SQLModel, table=True):
+    """One step of a recipe conversation, saved like a chat history (GET /voice/history)."""
+    id: Optional[int] = Field(default=None, primary_key=True)
+    maker_id: int = Field(foreign_key="maker.id", index=True)
+    talk_no: int  # which conversation: each POST /voice/recipe starts a new one
+    step: str  # start | answer | edit | confirm
+    heard: str = ""  # what she said (transcript), if anything
+    agent_state: str = ""  # the agent's state after this step
+    agent_said: str = ""  # the Kannada reply / read-back
+    questions_kn: list[str] = Field(default_factory=list, sa_column=Column(JSON))
+    ai_calls: int = 0  # Gemini calls made in this step
+    ai_reused: int = 0  # answers served from AiAnswer instead
+    at: datetime = Field(default_factory=utcnow)

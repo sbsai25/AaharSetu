@@ -59,8 +59,10 @@ def is_empty(session: Session) -> bool:
 
 
 def reset(session: Session) -> None:
-    """Delete everything and reload the seed (demo helper)."""
+    """Delete everything and reload the seed (demo helper). Saved AI answers are kept (see models.AiAnswer)."""
     for table in reversed(SQLModel.metadata.sorted_tables):
+        if table.name == "aianswer":
+            continue
         session.execute(table.delete())
     session.commit()
     load_seed(session)
