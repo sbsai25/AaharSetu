@@ -130,8 +130,8 @@ export function PublicBatch({ initialCode = '' }) {
         <h2>{result.product_name}</h2><p lang="kn">{result.product_name_kn}</p>
         <DataList entries={[['ಬ್ಯಾಚ್', result.code], ['ತಯಾರಕರು', result.maker_name], ['ಜಿಲ್ಲೆ', result.district],
           ['ಸ್ಥಿತಿ', statusLabel(result.status, true)], ['ತಯಾರಿಸಿದ ದಿನ', result.made_on], ['ಬಳಕೆಗೆ ಸೂಕ್ತ ದಿನಾಂಕ', result.best_before], ['ನೋಂದಣಿ', result.fssai_no]]}/>
-        <p><strong>{result.status === 'recalled' ? result.message_kn || result.message_en : 'ಸಕ್ರಿಯ ಬ್ಯಾಚ್ ದಾಖಲೆ'}</strong></p>
-        <p lang="en">{result.status === 'recalled' ? result.message_en : 'Active batch record'}</p>
+        <p lang="kn"><strong>{result.message_kn || result.message_en || 'ಸಕ್ರಿಯ ಬ್ಯಾಚ್ ದಾಖಲೆ'}</strong></p>
+        <p lang="en">{result.message_en || 'Active batch record'}</p>
       </div>}
     </section>
   </main>;
