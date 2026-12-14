@@ -1,0 +1,22 @@
+# Render blueprint for the AaharSetu backend (Render > New > Blueprint > this repo).
+# Builds backend/Dockerfile from the repo root. Keys are entered in Render's dashboard when
+# asked (sync: false), never written here.
+services:
+  - type: web
+    name: aaharsetu-api
+    runtime: docker
+    plan: free
+    region: singapore            # closest Render region to Karnataka
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true             # every push to the branch redeploys
+    envVars:
+      - key: SARVAM_API_KEY      # P2's speech-to-text and Kannada voice
+        sync: false
+      - key: GEMINI_API_KEY      # P2's recipe extraction
+        sync: false
+      - key: PUBLIC_BASE_URL     # the deployed app's URL, so QR codes open its batch page
+        sync: false
+      - key: DEV_ROUTES          # set to 0 after the demo to hide /dev/* (reset, force status)
+        value: "1"
