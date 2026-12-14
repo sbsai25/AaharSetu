@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown, CircleHelp, Globe2, Headphones, Leaf, ListChecks, Package, RefreshCw, ShieldCheck, Wifi, WifiOff } from 'lucide-react';
+import { Check, Globe2, Headphones, Info, ListChecks, Map, Package, RefreshCw } from 'lucide-react';
 import { api } from './api.js';
-import { Brand, ErrorLine } from './ui.jsx';
+import { ErrorLine } from './ui.jsx';
 import { VoiceGuide } from './VoiceGuide.jsx';
-import { ApprovalCard, Roadmap, Workflow } from './Workflow.jsx';
+import { ApprovalCard, Workflow } from './Workflow.jsx';
 import { Batches } from './Batches.jsx';
 
 const sections = [
@@ -12,17 +12,43 @@ const sections = [
   ['batches', 'Batches & recall', 'ಬ್ಯಾಚ್ ಮತ್ತು ಹಿಂಪಡೆಯುವಿಕೆ', Package],
 ];
 
+const journey = [
+  ['Recipe', 'ರೆಸಿಪಿ'], ['FSSAI', 'FSSAI'], ['Allergen', 'ಅಲರ್ಜನ್'], ['Label', 'ಲೇಬಲ್'],
+  ['Cost', 'ವೆಚ್ಚ'], ['Batch', 'ಬ್ಯಾಚ್'], ['ONDC', 'ONDC'], ['Recall', 'ಹಿಂಪಡೆತ'],
+];
+const journeyState = {
+  ONBOARDING: 0, RECIPE_CAPTURED: 0, RECIPE_CONFIRMED: 1, REG_DRAFTED: 1, REG_SUBMITTING: 1,
+  REGISTERED: 2, LABEL_CHECKED: 4, COSTED: 5, BATCH_LOGGED: 6, LISTING_DRAFTED: 6, LISTED: 6,
+  RECALL_DRAFTED: 7, RECALL_SENT: 7,
+};
+
+function JourneyProgress({ active, complete, kn }) {
+  return <ol className="journey-progress" aria-label={kn ? 'ಕಾರ್ಯಯೋಜನೆಯ ಹಂತಗಳು' : 'Workflow progress'}>
+    {journey.map(([name, nameKn], index) => {
+      const done = index < active || (index === 6 && complete);
+      return <li key={name} className={done ? 'done' : undefined} aria-current={index === active ? 'step' : undefined}>
+        <span className="step-number" aria-hidden="true">{done ? <Check size={12}/> : index + 1}</span>
+        <span>{kn ? nameKn : name}</span>
+      </li>;
+    })}
+  </ol>;
+}
+
 function workspaceLocation() {
   const query = new URLSearchParams(window.location.search);
   const requested = query.get('view');
   const page = sections.some(([key]) => key === requested) ? requested : 'voice';
   const batch = Number(query.get('batch'));
-  return { page, batchId: page !== 'voice' && Number.isSafeInteger(batch) && batch > 0 ? batch : null };
+  return { page, batchId: Number.isSafeInteger(batch) && batch > 0 ? batch : null };
 }
 
 export default function App() {
   const [{ page, batchId }, setLocation] = useState(workspaceLocation);
-  const [kn, setKn] = useState(true);
+  const [kn, setKn] = useState(() => {
+    try { return localStorage.getItem('aaharsetu-language') !== 'en'; }
+    catch { return true; }
+  });
+  const [headerPanel, setHeaderPanel] = useState(null);
   const [workspace, setWorkspace] = useState({});
   const [talk, setTalk] = useState(null);
   const [draft, setDraft] = useState('');
@@ -77,18 +103,23 @@ export default function App() {
   }
 
   useEffect(() => { action(loadWorkspace, { refresh: true }); }, []);
-  useEffect(() => { document.documentElement.lang = kn ? 'kn' : 'en'; }, [kn]);
+  useEffect(() => {
+    const language = kn ? 'kn' : 'en';
+    document.documentElement.lang = language;
+    try { localStorage.setItem('aaharsetu-language', language); } catch { /* Storage can be disabled. */ }
+  }, [kn]);
   useEffect(() => {
     const restore = () => setLocation(workspaceLocation());
     window.addEventListener('popstate', restore);
     return () => window.removeEventListener('popstate', restore);
   }, []);
 
-  function navigate(next, selected = null, { replace = false } = {}) {
+  function navigate(next, selected = batchId, { replace = false } = {}) {
+    setHeaderPanel(null);
     const url = new URL(window.location.href);
     if (next === 'voice') url.searchParams.delete('view');
     else url.searchParams.set('view', next);
-    if (next !== 'voice' && selected != null) url.searchParams.set('batch', String(selected));
+    if (selected != null) url.searchParams.set('batch', String(selected));
     else url.searchParams.delete('batch');
     if (url.href !== window.location.href) {
       if (replace) window.history.replaceState(null, '', url);
@@ -162,54 +193,63 @@ export default function App() {
   const demoRules = Object.entries(workspace.modules || {}).some(([name, module]) =>
     name.startsWith('p4.') && (module.source === 'fake' || module.error));
 
-  const [,_en,_kn] = sections.find(([key]) => key === page);
-  const productName = kn ? workspace.product?.name_kn || workspace.product?.name : workspace.product?.name;
-  return <div className="app">
-    <header className="topbar">
-      <div className="top-inner"><Brand/>
-        <span className="header-divider"/><span className="workspace-title">{kn ? 'ತಯಾರಕರ ಕಾರ್ಯಕ್ಷೇತ್ರ' : 'Maker workspace'}</span>
-        <div className="top-actions">
-          <span className={`connection ${connected ? 'online' : ''}`} role="status">
-            {connected ? <Wifi size={16}/> : <WifiOff size={16}/>}
-            <span>{connected ? (kn ? 'ಸಂಪರ್ಕಿತ' : 'Connected') : (busy ? 'Connecting' : 'Offline')}</span>
-          </span>
-          <button type="button" className="language" onClick={() => setKn(!kn)} aria-label={kn ? 'Switch to English' : 'Switch to Kannada'}><Globe2 size={17}/><span>{kn ? 'English' : 'ಕನ್ನಡ'}</span><ChevronDown size={14}/></button>
-          {workspace.maker && <span className="profile" title={workspace.maker.name}>{workspace.maker.name.slice(0, 1)}</span>}
-        </div>
-      </div>
+  const [, sectionName, sectionNameKn] = sections.find(([key]) => key === page);
+  const backendState = workspace.agentCase?.state;
+  const activeStage = workspace.approval?.kind === 'label' && workspace.approval?.status === 'pending'
+    ? 3 : journeyState[backendState] ?? 0;
+  const progress = <JourneyProgress active={activeStage} complete={backendState === 'LISTED'} kn={kn}/>;
+  const panelButton = (key, label, className, accessibleLabel) => <button type="button" className={className} aria-label={accessibleLabel}
+    aria-expanded={headerPanel === key} aria-controls={`heritage-${key}`}
+    onClick={() => setHeaderPanel(current => current === key ? null : key)}>{label}</button>;
+  return <div className="heritage-app">
+    <header className="heritage-topbar">
+      <button type="button" className="lakshmi-brand" onClick={() => navigate('voice')} aria-label="Lakshmi Assistant, AaharSetu">
+        <span className="lakshmi-mark" lang="kn">ಲ</span><span lang="en">Lakshmi Assistant</span>
+      </button>
+      <button type="button" className="language" onClick={() => setKn(!kn)} aria-label={kn ? 'Switch to English' : 'Switch to Kannada'}>
+        <Globe2 size={15}/><span><span className="translate-label">{kn ? 'Translate · ' : ''}</span>{kn ? 'EN' : 'ಕನ್ನಡ'}</span>
+      </button>
+      {panelButton('connection', <><span className="connection-dot"/>{connected ? 'Live' : 'API'}</>, `connection ${connected ? 'online' : ''}`)}
+      {panelButton('scenes', <><Map size={15}/><span>{kn ? 'ಹಂತಗಳು' : 'Scenes'}</span></>, 'header-tool', kn ? 'ಹಂತಗಳು' : 'Scenes')}
+      {panelButton('pitch', <><Info size={15}/><span>{kn ? 'ಪರಿಚಯ' : 'Pitch'}</span></>, 'header-tool', kn ? 'ಪರಿಚಯ' : 'Pitch')}
     </header>
-    <div className="app-grid">
-      <nav className="sidebar" aria-label="Workspace">
-        <div className="nav-links">{sections.map(([key, name, nameKn, Icon]) =>
-          <button type="button" key={key} onClick={() => navigate(key)} aria-current={page === key ? 'page' : undefined}>
-            <Icon size={20}/><span>{kn ? nameKn : name}</span>
-          </button>)}</div>
-        <div className="sidebar-foot"><button type="button" className="text-button" disabled={busy} onClick={refresh}><RefreshCw size={17}/>Refresh workspace</button>
-          {workspace.modules && <details className="module-status"><summary><CircleHelp size={17}/>Integration status</summary>
+      <main ref={main} tabIndex={-1} className="main">
+        <section className="card connection-panel" id="heritage-connection" hidden={headerPanel !== 'connection'}>
+          <h2>{kn ? 'ಬ್ಯಾಕೆಂಡ್ ಸಂಪರ್ಕ' : 'Backend connection'}</h2>
+          <p role="status">{connected ? (kn ? 'ಸಂಪರ್ಕಿತ' : 'Connected') : busy ? (kn ? 'ಸಂಪರ್ಕಿಸುತ್ತಿದೆ' : 'Connecting') : (kn ? 'ಸಂಪರ್ಕವಿಲ್ಲ' : 'Offline')}</p>
+          <button type="button" className="secondary" disabled={busy} onClick={refresh}><RefreshCw size={16}/>{kn ? 'ಮಾಹಿತಿ ನವೀಕರಿಸಿ' : 'Refresh workspace'}</button>
+          {workspace.modules && <details className="module-status"><summary>{kn ? 'ಸಂಪರ್ಕಗಳ ಸ್ಥಿತಿ' : 'Integration status'}</summary>
             <ul>{Object.entries(workspace.modules).map(([name, item]) =>
               <li key={name}><span>{name}</span><strong>{item.source || 'unknown'}</strong>{item.error && <small>{item.error}</small>}</li>)}</ul>
           </details>}
-        </div>
-      </nav>
-      <main ref={main} tabIndex={-1} className="main">
-        <div className="intro"><div>
-          <h1>{page === 'voice' ? (kn ? 'ನಿಮ್ಮ ಅಡುಗೆಯನ್ನು ಹಂಚಿಕೊಳ್ಳಿ' : 'Tell us what you make.') : kn ? _kn : _en}</h1>
-          <p>{page === 'voice' ? (kn ? 'ನಿಮ್ಮ ಪಾಕವಿಧಾನ ಹೇಳಿ. ಸಹಾಯಕನ ಉತ್ತರ ಕೇಳಿ ಮತ್ತು ಉಳಿಸುವ ಮೊದಲು ಪರಿಶೀಲಿಸಿ.' :
-            'Describe your recipe, hear the reply, and review it before saving.') : page === 'workflow'
-              ? 'Review the backend’s next step and decide what goes ahead.' : 'Check batch codes, trace recorded buyers, and review recalls.'}</p>
-        </div>{productName && <span className="product-chip"><Leaf size={17}/>{productName}</span>}</div>
+        </section>
+        <section className="card connection-panel" id="heritage-scenes" hidden={headerPanel !== 'scenes'}>
+          <h2>{kn ? 'ಹಂತಕ್ಕೆ ಹೋಗಿ' : 'Go to a screen'}</h2>
+          <div className="button-row">{sections.map(([key, name, nameKn, Icon]) => <button key={key} type="button" className="secondary" onClick={() => navigate(key)}>
+            <Icon size={16}/>{kn ? nameKn : name}
+          </button>)}</div>
+        </section>
+        <section className="card connection-panel" id="heritage-pitch" hidden={headerPanel !== 'pitch'}>
+          <h2>{kn ? 'ಆಹಾರಸೇತು' : 'AaharSetu'}</h2>
+          <p>{kn ? 'ಮನೆ ಆಹಾರ ತಯಾರಕರಿಗೆ ಕನ್ನಡ ಧ್ವನಿ ಸಹಾಯಕ. ಪಾಕವಿಧಾನ ಹೇಳಿ, ವೆಚ್ಚ ಮತ್ತು ಲೇಬಲ್ ಪರಿಶೀಲಿಸಿ, ನಂತರ ಬ್ಯಾಚ್ ದಾಖಲಿಸಿ.'
+            : 'A Kannada voice assistant for home food makers. Speak a recipe, review the price and label, and create a traceable batch.'}</p>
+          <p>{kn ? 'ನೋಂದಣಿ, ಪಟ್ಟಿ ಮತ್ತು ಸಂದೇಶ ಸೇವೆಗಳು ಮಾದರಿ ಸೇವೆಗಳು.' : 'Registration, listing and messaging use demo services.'}</p>
+        </section>
         <ErrorLine message={error}/>
-        {recover && <p className="call-note">Refresh to check the latest saved state before retrying. <button className="text-button" onClick={refresh} disabled={busy}>Refresh workspace</button></p>}
+        {recover && <div className="warning"><button className="text-button" onClick={refresh} disabled={busy}><RefreshCw size={16}/>{kn ? 'ಮಾಹಿತಿ ನವೀಕರಿಸಿ' : 'Refresh workspace'}</button></div>}
         {details && <p className="inline-success" role="status">{details}</p>}
-        <div className="workspace-layout">
-          <div className="content-column">
+        {page !== 'voice' && <><h1 className="section-title">{kn ? sectionNameKn : sectionName}</h1>{progress}</>}
             {page === 'voice' && <div className="flow-stack"><VoiceGuide talk={talk} saved={workspace.saved} product={workspace.product}
               connected={connected} busy={busy || recover} draft={draft} setDraft={setDraft} onTurn={recordError}
+              progress={progress} stageTitle={`${activeStage + 1}/${journey.length} · ${journey[activeStage][kn ? 1 : 0]}`}
               onConfirm={confirm} waitingApproval={workspace.approval?.status === 'pending'}
               recallActive={workspace.agentCase?.state.startsWith('RECALL_') || workspace.approval?.kind === 'recall'}
               goApproval={() => {
                 const card = document.getElementById('approval-card');
-                if (card) card.focus();
+                if (card) {
+                  card.focus({ preventScroll: true });
+                  card.scrollIntoView({ block: 'nearest' });
+                }
                 else navigate('workflow');
               }}
               goWorkflow={() => navigate('workflow')} kn={kn}/>
@@ -235,13 +275,12 @@ export default function App() {
                 await loadCase();
                 navigate('workflow', id);
               })} goWorkflow={() => navigate('workflow', batchId)}/>}
-          </div>
-          <div className="right-rail">
-            <Roadmap agentCase={workspace.agentCase} kn={kn} open={page === 'workflow' ? undefined : () => navigate('workflow')}/>
-            <div className="decision-note"><ShieldCheck size={20}/><p>{kn ? 'ನಿಮ್ಮ ಒಪ್ಪಿಗೆ ಅಗತ್ಯ.' : 'You approve every recipe and decision.'}</p></div>
-          </div>
-        </div>
       </main>
-    </div>
+      <nav className="heritage-dock" aria-label={kn ? 'ಕಾರ್ಯಕ್ಷೇತ್ರ' : 'Workspace'}>
+        {sections.map(([key, name, nameKn, Icon]) => <button type="button" key={key}
+          onClick={() => navigate(key)} aria-current={page === key ? 'page' : undefined}>
+          <Icon size={17}/><span>{kn ? nameKn : name}</span>
+        </button>)}
+      </nav>
   </div>;
 }

@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 440 920"
+  preserveAspectRatio="xMidYMid slice"
+>
+  <defs>
+    <filter id="frescoGrain" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="3" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.065" />
+      </feComponentTransfer>
+    </filter>
+    <linearGradient id="terracottaPetal" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#9E3B2B" />
+      <stop offset="60%" stop-color="#812B1E" />
+      <stop offset="100%" stop-color="#5C1C13" />
+    </linearGradient>
+    <linearGradient id="creamLotusPetal" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FAF3DF" />
+      <stop offset="65%" stop-color="#E6D2A3" />
+      <stop offset="100%" stop-color="#C8A968" />
+    </linearGradient>
+    <linearGradient id="royalGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F5D782" />
+      <stop offset="50%" stop-color="#C8963E" />
+      <stop offset="100%" stop-color="#8E631E" />
+    </linearGradient>
+    <linearGradient id="elephantSkin" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#948D7E" />
+      <stop offset="55%" stop-color="#777163" />
+      <stop offset="100%" stop-color="#5A554A" />
+    </linearGradient>
+    <g id="terracottaLotusMotif">
+      <path d="M0,-44 C-13,-26 -15,-10 0,0 C15,-10 13,-26 0,-44 Z" fill="url(#terracottaPetal)" stroke="#E3BE74" stroke-width="1.2" />
+      <path d="M-12,-38 C-28,-24 -26,-8 -4,0 C-12,-14 -14,-25 -12,-38 Z" fill="url(#terracottaPetal)" stroke="#E3BE74" stroke-width="1.1" />
+      <path d="M12,-38 C28,-24 26,-8 4,0 C12,-14 14,-25 12,-38 Z" fill="url(#terracottaPetal)" stroke="#E3BE74" stroke-width="1.1" />
+      <path d="M-24,-26 C-42,-16 -36,0 -8,2 C-18,-8 -22,-16 -24,-26 Z" fill="url(#terracottaPetal)" stroke="#E3BE74" stroke-width="1.1" />
+      <path d="M24,-26 C42,-16 36,0 8,2 C18,-8 22,-16 24,-26 Z" fill="url(#terracottaPetal)" stroke="#E3BE74" stroke-width="1.1" />
+      <path d="M-32,-10 C-46,-2 -38,10 -12,6 C-22,1 -28,-4 -32,-10 Z" fill="#6E2318" stroke="#E3BE74" stroke-width="1" />
+      <path d="M32,-10 C46,-2 38,10 12,6 C22,1 28,-4 32,-10 Z" fill="#6E2318" stroke="#E3BE74" stroke-width="1" />
+      <ellipse cx="0" cy="-2" rx="11" ry="4" fill="#F2CD74" />
+      <path d="M-16,6 Q0,14 16,6 Q0,10 -16,6 Z" fill="#3B5B34" stroke="#C89E4C" stroke-width="0.9" />
+    </g>
+    <g id="creamLotusBud">
+      <path d="M0,-28 C-9,-16 -10,-5 0,0 C10,-5 9,-16 0,-28 Z" fill="url(#creamLotusPetal)" stroke="#A77B34" stroke-width="1" />
+      <path d="M-9,-22 C-20,-13 -17,-2 -3,0 C-8,-9 -10,-15 -9,-22 Z" fill="url(#creamLotusPetal)" stroke="#A77B34" stroke-width="0.9" />
+      <path d="M9,-22 C20,-13 17,-2 3,0 C8,-9 10,-15 9,-22 Z" fill="url(#creamLotusPetal)" stroke="#A77B34" stroke-width="0.9" />
+      <path d="M-8,1 Q0,7 8,1 L0,5 Z" fill="#3E6136" stroke="#C89E4C" stroke-width="0.8" />
+    </g>
+  </defs>
+
+  <rect width="440" height="920" filter="url(#frescoGrain)" />
+
+  <g transform="translate(52, 48) rotate(148) scale(1.25)">
+    <use href="#terracottaLotusMotif" />
+  </g>
+  <g transform="translate(392, 42) rotate(-145) scale(1.15)">
+    <use href="#terracottaLotusMotif" />
+  </g>
+
+  <path
+    d="M 24 850 C 18 690, 44 540, 26 390 C 12 275, 42 195, 34 125"
+    fill="none"
+    stroke="#A97936"
+    stroke-width="2.4"
+    stroke-linecap="round"
+  />
+  <path
+    d="M 28 520 C 56 492, 92 486, 128 498"
+    fill="none"
+    stroke="#A97936"
+    stroke-width="1.9"
+    stroke-linecap="round"
+  />
+  <path
+    d="M 22 330 C 48 295, 76 268, 92 228"
+    fill="none"
+    stroke="#A97936"
+    stroke-width="1.9"
+    stroke-linecap="round"
+  />
+  <path
+    d="M 32 230 C 12 205, 16 175, 36 165"
+    fill="none"
+    stroke="#A97936"
+    stroke-width="1.7"
+    stroke-linecap="round"
+  />
+
+  <ellipse cx="14" cy="445" rx="16" ry="8" transform="rotate(-32 14 445)" fill="#395932" stroke="#C89E4C" stroke-width="0.9" />
+  <ellipse cx="44" cy="272" rx="15" ry="7.5" transform="rotate(28 44 272)" fill="#395932" stroke="#C89E4C" stroke-width="0.9" />
+  <ellipse cx="78" cy="492" rx="14" ry="7" transform="rotate(-15 78 492)" fill="#395932" stroke="#C89E4C" stroke-width="0.9" />
+
+  <g transform="translate(34, 124) rotate(-8) scale(1.05)">
+    <use href="#creamLotusBud" />
+  </g>
+  <g transform="translate(93, 226) rotate(26) scale(0.88)">
+    <use href="#creamLotusBud" />
+  </g>
+  <g transform="translate(130, 498) rotate(72) scale(0.92)">
+    <use href="#creamLotusBud" />
+  </g>
+  <g transform="translate(36, 560) rotate(-14) scale(1.08)">
+    <use href="#creamLotusBud" />
+  </g>
+
+  <!-- Royal Decorated Mysore Elephant with Golden Howdah & Mahout -->
+  <g transform="translate(32, 622) scale(0.95)">
+    <ellipse cx="64" cy="176" rx="58" ry="8" fill="rgba(22, 34, 19, 0.45)" />
+    <path d="M 30 128 L 28 172 L 42 172 L 44 134 Z" fill="url(#elephantSkin)" stroke="#484339" stroke-width="1.2" />
+    <path d="M 86 128 L 86 172 L 100 172 L 100 132 Z" fill="url(#elephantSkin)" stroke="#484339" stroke-width="1.2" />
+    <path d="M 42 132 L 41 175 L 56 175 L 57 134 Z" fill="url(#elephantSkin)" stroke="#484339" stroke-width="1.2" />
+    <path d="M 98 128 L 99 175 L 114 175 L 112 126 Z" fill="url(#elephantSkin)" stroke="#484339" stroke-width="1.2" />
+
+    <rect x="40" y="166" width="17" height="5" rx="2" fill="url(#royalGold)" />
+    <rect x="98" y="166" width="17" height="5" rx="2" fill="url(#royalGold)" />
+
+    <path d="M 28 96 Q 16 106 19 124" fill="none" stroke="#5A554A" stroke-width="3.2" stroke-linecap="round" />
+
+    <path
+      d="M 28 102 C 26 78, 52 68, 86 70 C 110 72, 126 84, 128 104 C 130 122, 124 138, 128 152 C 131 162, 140 162, 142 153 C 143 148, 138 146, 136 150 C 135 153, 132 152, 132 145 C 132 132, 135 118, 124 114 C 114 128, 88 136, 46 134 C 32 132, 26 118, 28 102 Z"
+      fill="url(#elephantSkin)"
+      stroke="#464137"
+      stroke-width="1.4"
+    />
+
+    <path d="M 124 113 Q 138 119 148 111 Q 137 123 122 117 Z" fill="#FAF3DF" stroke="#B89B62" stroke-width="0.9" />
+
+    <path
+      d="M 96 78 C 86 78, 84 98, 94 104 C 103 108, 108 94, 104 82 Z"
+      fill="#837C6E"
+      stroke="#D4A64A"
+      stroke-width="1.3"
+    />
+
+    <circle cx="116" cy="91" r="2.2" fill="#1E1B16" />
+    <path d="M 106 76 Q 118 74 125 83" fill="none" stroke="url(#royalGold)" stroke-width="3" stroke-linecap="round" />
+    <circle cx="117" cy="77" r="2.4" fill="#B93829" />
+
+    <!-- Ornate Royal Saddle Blanket -->
+    <path
+      d="M 42 74 L 92 74 L 94 124 C 76 130, 58 130, 40 124 Z"
+      fill="#8E2D20"
+      stroke="url(#royalGold)"
+      stroke-width="2.4"
+    />
+    <rect x="47" y="80" width="40" height="36" rx="4" fill="#3B5B34" stroke="#F0CD74" stroke-width="1.3" />
+    <circle cx="67" cy="98" r="9" fill="#9E3B2B" stroke="#F5D782" stroke-width="1.3" />
+    <circle cx="67" cy="98" r="3.5" fill="#F5D782" />
+
+    <!-- Mahout -->
+    <circle cx="101" cy="60" r="5" fill="#C9966B" />
+    <path d="M 96 58 Q 101 52 106 58 Z" fill="#9E3B2B" stroke="#F5D782" stroke-width="0.9" />
+    <path d="M 94 74 L 97 65 L 106 65 L 108 74 Z" fill="#E8D7B0" stroke="#9E3B2B" stroke-width="1" />
+
+    <!-- Golden Royal Howdah Canopy -->
+    <rect x="44" y="64" width="46" height="10" rx="2.5" fill="url(#royalGold)" stroke="#6E4B14" stroke-width="1.1" />
+    <line x1="48" y1="36" x2="48" y2="64" stroke="url(#royalGold)" stroke-width="2.6" />
+    <line x1="86" y1="36" x2="86" y2="64" stroke="url(#royalGold)" stroke-width="2.6" />
+    <circle cx="67" cy="52" r="4.5" fill="#C9966B" />
+    <path d="M 62 50 Q 67 44 72 50 Z" fill="#F5D782" stroke="#8E2D20" stroke-width="0.9" />
+    <path d="M 60 64 L 62 56 L 72 56 L 74 64 Z" fill="#9E3B2B" stroke="#F5D782" stroke-width="0.9" />
+    <path
+      d="M 41 36 C 45 20, 58 14, 67 10 C 76 14, 89 20, 93 36 Z"
+      fill="url(#royalGold)"
+      stroke="#6E4B14"
+      stroke-width="1.2"
+    />
+    <path d="M 43 36 Q 55 41 67 36 Q 79 41 91 36" fill="#9E3B2B" stroke="#F5D782" stroke-width="1" />
+    <circle cx="67" cy="7" r="2.8" fill="#F5D782" />
+  </g>
+
+  <!-- Bottom Border of Terracotta-Crimson & Gold Lotus Blossoms -->
+  <g transform="translate(88, 868) scale(1.22)">
+    <use href="#terracottaLotusMotif" />
+  </g>
+  <g transform="translate(220, 862) scale(1.38)">
+    <use href="#terracottaLotusMotif" />
+  </g>
+  <g transform="translate(352, 868) scale(1.22)">
+    <use href="#terracottaLotusMotif" />
+  </g>
+  <g transform="translate(154, 884) scale(0.85)">
+    <use href="#creamLotusBud" />
+  </g>
+  <g transform="translate(286, 884) scale(0.85)">
+    <use href="#creamLotusBud" />
+  </g>
+</svg>
