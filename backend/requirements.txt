@@ -7,3 +7,5 @@ pytest>=9.2
 python-multipart>=0.0.20
 # P2 (person2_ai): speech-to-text and text-to-speech. Also needs ffmpeg on the PATH.
 sarvamai>=0.1.50
+# P4 (person4_compliance): rule packs and allergen map are YAML. Without it the backend falls back to stand-ins.
+PyYAML>=6.0,<7.0

@@ -34,3 +34,6 @@ outputs/
 *.m4a
 *.ogg
 person2_ai/agent/demo_cache.json
+
+# backend/scripts/voice_check.py output
+voice_check_report.json
