@@ -1,4 +1,4 @@
-# Render blueprint for the AaharSetu backend (Render > New > Blueprint > this repo).
+# Render blueprint for AaharSetu: the backend (Docker) and P1's app (static site). Render > Blueprint > this repo.
 # Builds backend/Dockerfile from the repo root. Keys are entered in Render's dashboard when
 # asked (sync: false), never written here.
 services:
@@ -20,3 +20,18 @@ services:
         sync: false
       - key: DEV_ROUTES          # set to 0 after the demo to hide /dev/* (reset, force status)
         value: "1"
+
+  # P1's app, served as a static site. The backend address is built into the app at build time.
+  - type: web
+    name: aaharsetu-app
+    runtime: static
+    buildCommand: cd frontend && npm ci && npm run build
+    staticPublishPath: ./frontend/dist
+    autoDeploy: true
+    envVars:
+      - key: VITE_AAHARSETU_API_BASE
+        value: https://aaharsetu-api.onrender.com
+    routes:
+      - type: rewrite            # QR links like /b/CP13-R9WX open the app's batch page
+        source: /*
+        destination: /index.html
