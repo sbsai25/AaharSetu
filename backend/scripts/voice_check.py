@@ -47,9 +47,9 @@ def send(client: httpx.Client, path: str, value: str):
     return client.post(path, data={"transcript": value})
 
 
-def timed(fn, *args):
+def timed(fn, *args, **kwargs):
     start = time.perf_counter()
-    response = fn(*args)
+    response = fn(*args, **kwargs)
     return response, time.perf_counter() - start
 
 
