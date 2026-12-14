@@ -64,7 +64,7 @@ def p2_offline(monkeypatch):
 
     def fake_extract(transcript):
         return {"product_id": "", "yield_quantity": 2, "yield_unit": "kg", "yield_g": None, "pack_size_g": None,
-                "ingredients": [_ing("roasted gram", 1, "kg"), _ing("salt", None, None)]}
+                "ingredients": [_ing("roasted gram", 1, "kg", "ಹುರಿಗಡಲೆ"), _ing("salt", None, None, "ಉಪ್ಪು")]}
 
     def fake_clarify(transcript, recipe, question):
         fixed = dict(recipe)
@@ -89,6 +89,8 @@ def test_recipe_talk_with_p2_agent(client, p2_offline):
     talk = r.json()
     assert talk["state"] == "needs_clarification"
     assert any("salt" in q for q in talk["clarification_questions"])
+    assert talk["clarification_questions_kn"] == ["ಉಪ್ಪು ಎಷ್ಟು ಬಳಸಿದ್ದೀರಿ? ಪ್ರಮಾಣ ಮತ್ತು ಅಳತೆಯ ಘಟಕವನ್ನು ತಿಳಿಸಿ."]
+    assert talk["spoken_response"] == talk["clarification_questions_kn"][0]
     assert talk["tts_error"]  # TTS failing doesn't stop the recipe
 
     r = client.post("/voice/recipe/confirm", headers=H)
@@ -97,6 +99,8 @@ def test_recipe_talk_with_p2_agent(client, p2_offline):
     r = client.post("/voice/recipe/answer", data={"transcript": "ನಲವತ್ತು ಗ್ರಾಂ"}, headers=H)
     assert r.status_code == 200, r.text
     assert r.json()["state"] == "awaiting_confirmation"
+    assert r.json()["clarification_questions_kn"] == []
+    assert "ಹುರಿಗಡಲೆ, 1000 ಗ್ರಾಂ." in r.json()["spoken_response"]
 
     r = client.post("/voice/recipe/confirm", headers=H)
     assert r.status_code == 200, r.text

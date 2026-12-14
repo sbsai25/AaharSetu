@@ -44,6 +44,7 @@ class RecipeTalk(BaseModel):
     recipe_summary: dict = {}
     allergen_warnings: dict = {}
     clarification_questions: list[str] = []
+    clarification_questions_kn: list[str] = []
     spoken_response: str = ""  # the Kannada read-back
     readback_url: Optional[str] = None  # GET this for the read-back audio
     tts_error: Optional[str] = None
@@ -79,6 +80,7 @@ def _view(talk) -> RecipeTalk:
         state=s.get("state", ""), transcript=s.get("transcript") or "", recipe=s.get("recipe") or {},
         recipe_summary=s.get("recipe_summary") or {}, allergen_warnings=s.get("allergen_warnings") or {},
         clarification_questions=s.get("clarification_questions") or [],
+        clarification_questions_kn=s.get("clarification_questions_kn") or [],
         spoken_response=s.get("spoken_response") or "",
         readback_url="/voice/recipe/readback" if s.get("audio_path") else None,
         tts_error=s.get("tts_error"), error=s.get("error") or "",
