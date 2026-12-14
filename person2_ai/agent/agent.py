@@ -38,72 +38,70 @@ class AaharSetuAgent:
         )
         self.memory.add_event("session_started")
 
-    def _get_clarification_questions(
-        self,
-        recipe: dict,
-    ) -> list[str]:
-
-        questions = []
+    def _get_clarification_questions(self, recipe: dict) -> dict[str, str]:
+        """Pair the interpreter's prompts with the exact Kannada spoken questions."""
+        questions = {}
         ingredients = recipe.get("ingredients", [])
-
         if not ingredients:
-            questions.append(
-                "No ingredients were identified. "
-                "Please provide the recipe ingredients."
+            questions["No ingredients were identified. Please provide the recipe ingredients."] = (
+                "ಪಾಕವಿಧಾನಕ್ಕೆ ಯಾವ ಪದಾರ್ಥಗಳನ್ನು ಬಳಸಿದ್ದೀರಿ?"
             )
 
         for ingredient in ingredients:
-            name = ingredient.get("name", "Unknown ingredient")
-
-            if not ingredient.get("name"):
-                questions.append(
-                    "Please confirm the ingredient name."
-                )
+            name = ingredient.get("name")
+            if not name:
+                questions["Please confirm the ingredient name."] = "ಈ ಪದಾರ್ಥದ ಹೆಸರು ಏನು?"
 
             if ingredient.get("requires_confirmation"):
-                questions.append(
-                    f"Please confirm the quantity and unit for {name}."
+                name_kn = ingredient.get("name_kn") or name or "ಈ ಪದಾರ್ಥ"
+                questions.setdefault(
+                    f"Please confirm the quantity and unit for {name or 'Unknown ingredient'}.",
+                    f"{name_kn} ಎಷ್ಟು ಬಳಸಿದ್ದೀರಿ? ಪ್ರಮಾಣ ಮತ್ತು ಅಳತೆಯ ಘಟಕವನ್ನು ತಿಳಿಸಿ.",
                 )
 
         if recipe.get("yield_requires_confirmation"):
-            questions.append(
-                "Please confirm the total production quantity and unit."
+            questions["Please confirm the total production quantity and unit."] = (
+                "ಒಂದು ಬ್ಯಾಚ್‌ನಲ್ಲಿ ಒಟ್ಟು ಎಷ್ಟು ತಯಾರಾಗುತ್ತದೆ? ಪ್ರಮಾಣ ಮತ್ತು ಅಳತೆಯ ಘಟಕವನ್ನು ತಿಳಿಸಿ."
             )
 
-        return list(dict.fromkeys(questions))
+        return questions
 
     def _build_kannada_readback(self, status: dict) -> str:
         """Construct a Kannada recipe read-back using extracted data."""
+
+        if status.get("state") == AgentState.NEEDS_CLARIFICATION.value:
+            return " ".join(status["clarification_questions_kn"])
 
         recipe = status.get("recipe", {})
         ingredients = recipe.get("ingredients", [])
         warnings = status.get("allergen_warnings", {})
 
-        parts = ["à²¨à²®à²¸à³à²•à²¾à²°. à²¨à²¿à²®à³à²® à²°à³†à²¸à²¿à²ªà²¿à²¯ à²µà²¿à²µà²°à²—à²³à³ à²‡à²²à³à²²à²¿à²µà³†."]
+        parts = ["ನಮಸ್ಕಾರ. ನಿಮ್ಮ ರೆಸಿಪಿಯ ವಿವರಗಳು ಇಲ್ಲಿವೆ."]
 
         product_name = recipe.get("product_name")
 
         if product_name:
             parts.append(
-                f"à²¨à³€à²µà³ {product_name} à²¤à²¯à²¾à²°à²¿à²¸à³à²¤à³à²¤à²¿à²¦à³à²¦à³€à²°à²¿."
+                f"ನೀವು {product_name} ತಯಾರಿಸುತ್ತಿದ್ದೀರಿ."
             )
 
         if ingredients:
-            parts.append("à²¬à²³à²¸à²¿à²¦ à²ªà²¦à²¾à²°à³à²¥à²—à²³à³:")
+            parts.append("ಬಳಸಿದ ಪದಾರ್ಥಗಳು:")
 
             for ingredient in ingredients:
                 name = (
                     ingredient.get("name_kn")
                     or ingredient.get("name")
-                    or "à²¤à²¿à²³à²¿à²¯à²¦ à²ªà²¦à²¾à²°à³à²¥"
+                    or "ತಿಳಿಯದ ಪದಾರ್ಥ"
                 )
 
                 quantity = ingredient.get("qty_g")
 
                 if quantity is None:
                     quantity = ingredient.get("quantity")
-
-                unit = ingredient.get("unit") or ""
+                    unit = ingredient.get("unit") or ""
+                else:
+                    unit = "ಗ್ರಾಂ"
 
                 if quantity is not None:
                     parts.append(
@@ -111,38 +109,38 @@ class AaharSetuAgent:
                     )
                 else:
                     parts.append(
-                        f"{name}, à²ªà³à²°à²®à²¾à²£à²µà²¨à³à²¨à³ à²¦à³ƒà²¢à³€à²•à²°à²¿à²¸à²¬à³‡à²•à³."
+                        f"{name}, ಪ್ರಮಾಣವನ್ನು ದೃಢೀಕರಿಸಬೇಕು."
                     )
 
         yield_g = recipe.get("yield_g")
 
         if yield_g is not None:
             parts.append(
-                f"à²’à²Ÿà³à²Ÿà³ à²‰à²¤à³à²ªà²¾à²¦à²¨à³†à²¯ à²ªà³à²°à²®à²¾à²£ {yield_g:g} à²—à³à²°à²¾à²‚."
+                f"ಒಟ್ಟು ಉತ್ಪಾದನೆಯ ಪ್ರಮಾಣ {yield_g:g} ಗ್ರಾಂ."
             )
 
         detected = warnings.get("detected_allergens", [])
 
         allergen_labels_kn = {
-            "gluten_cereals": "à²—à³à²²à³‚à²Ÿà²¨à³ à²¹à³Šà²‚à²¦à²¿à²°à³à²µ à²§à²¾à²¨à³à²¯à²—à²³à³",
-            "peanuts_tree_nuts": "à²•à²¡à²²à³†à²•à²¾à²¯à²¿ à²®à²¤à³à²¤à³ à²®à²°à²¦ à²¬à³€à²œà²—à²³à³",
-            "milk": "à²¹à²¾à²²à³",
-            "eggs": "à²®à³Šà²Ÿà³à²Ÿà³†",
-            "soy": "à²¸à³‹à²¯à²¾",
-            "fish": "à²®à³€à²¨à³",
-            "crustaceans": "à²šà²¿à²ªà³à²ªà³à²®à³€à²¨à³",
-            "sulphites": "à²¸à²²à³à²«à³ˆà²Ÿà³â€Œà²—à²³à³",
+            "gluten_cereals": "ಗ್ಲೂಟನ್ ಹೊಂದಿರುವ ಧಾನ್ಯಗಳು",
+            "peanuts_tree_nuts": "ಕಡಲೆಕಾಯಿ ಮತ್ತು ಮರದ ಬೀಜಗಳು",
+            "milk": "ಹಾಲು",
+            "eggs": "ಮೊಟ್ಟೆ",
+            "soy": "ಸೋಯಾ",
+            "fish": "ಮೀನು",
+            "crustaceans": "ಚಿಪ್ಪುಮೀನು",
+            "sulphites": "ಸಲ್ಫೈಟ್‌ಗಳು",
         }
 
         if detected:
-            parts.append("à²—à²®à²¨à²¿à²¸à²¿. à²…à²²à²°à³à²œà²¨à³ à²Žà²šà³à²šà²°à²¿à²•à³† à²‡à²¦à³†.")
+            parts.append("ಗಮನಿಸಿ. ಅಲರ್ಜನ್ ಎಚ್ಚರಿಕೆ ಇದೆ.")
 
             for allergen in detected:
                 allergen_id = allergen.get("allergen_id", "")
 
                 label = allergen_labels_kn.get(
                     allergen_id,
-                    "à²…à²²à²°à³à²œà²¨à³",
+                    "ಅಲರ್ಜನ್",
                 )
 
                 source = allergen.get("source_ingredient", "")
@@ -158,28 +156,21 @@ class AaharSetuAgent:
                         break
 
                 parts.append(
-                    f"{source_kn} à²ªà²¦à²¾à²°à³à²¥à²¦à²²à³à²²à²¿ "
-                    f"{label} à²ªà²¤à³à²¤à³†à²¯à²¾à²—à²¿à²¦à³†."
+                    f"{source_kn} ಪದಾರ್ಥದಲ್ಲಿ "
+                    f"{label} ಪತ್ತೆಯಾಗಿದೆ."
                 )
 
         cross_contact = warnings.get("cross_contact", {})
 
         if cross_contact.get("status") == "unknown":
             parts.append(
-                "à²ªà²¦à²¾à²°à³à²¥à²—à²³ à²¨à²¡à³à²µà²¿à²¨ à²…à²¡à³à²¡ à²¸à²‚à²ªà²°à³à²•à²¦ à²®à²¾à²¹à²¿à²¤à²¿ "
-                "à²¤à²¿à²³à²¿à²¦à²¿à²²à³à²². à²¦à²¯à²µà²¿à²Ÿà³à²Ÿà³ à²ªà²°à²¿à²¶à³€à²²à²¿à²¸à²¿."
+                "ಪದಾರ್ಥಗಳ ನಡುವಿನ ಅಡ್ಡ ಸಂಪರ್ಕದ ಮಾಹಿತಿ "
+                "ತಿಳಿದಿಲ್ಲ. ದಯವಿಟ್ಟು ಪರಿಶೀಲಿಸಿ."
             )
 
-        if status.get("state") == AgentState.NEEDS_CLARIFICATION.value:
-            parts.append(
-                "à²•à³†à²²à²µà³ à²µà²¿à²µà²°à²—à²³à³ à²¸à³à²ªà²·à³à²Ÿà²µà²¾à²—à²¿à²²à³à²². "
-                "à²¦à²¯à²µà²¿à²Ÿà³à²Ÿà³ à²…à²µà³à²—à²³à²¨à³à²¨à³ à²ªà²°à²¿à²¶à³€à²²à²¿à²¸à²¿ à²®à²¤à³à²¤à³ à²¸à²°à²¿à²ªà²¡à²¿à²¸à²¿."
-            )
-        else:
-            parts.append(
-                "à²¦à²¯à²µà²¿à²Ÿà³à²Ÿà³ à²ˆ à²µà²¿à²µà²°à²—à²³à²¨à³à²¨à³ à²ªà²°à²¿à²¶à³€à²²à²¿à²¸à²¿. "
-                "à²Žà²²à³à²²à²µà³‚ à²¸à²°à²¿à²¯à²¾à²—à²¿à²¦à³†à²¯à³‡?"
-            )
+        parts.append(
+            "ದಯವಿಟ್ಟು ಈ ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ. ಎಲ್ಲವೂ ಸರಿಯಾಗಿದೆಯೇ?"
+        )
 
         return " ".join(parts)
 
@@ -252,9 +243,7 @@ class AaharSetuAgent:
             },
         )
 
-        questions = self._get_clarification_questions(
-            processed
-        )
+        questions = list(self._get_clarification_questions(processed))
 
         if questions:
             self.machine.request_clarification(questions)
@@ -489,6 +478,12 @@ class AaharSetuAgent:
         """Return current session, recipe and speech information."""
 
         recipe = self.session.recipe
+        pending = self.session.clarification_questions
+        translated = self._get_clarification_questions(recipe) if pending else {}
+        questions_kn = [
+            translated.get(question, "\u0ca6\u0caf\u0cb5\u0cbf\u0c9f\u0ccd\u0c9f\u0cc1 \u0c87\u0ca8\u0ccd\u0ca8\u0cb7\u0ccd\u0c9f\u0cc1 \u0cb5\u0cbf\u0cb5\u0cb0\u0cbf\u0cb8\u0cbf.")
+            for question in pending
+        ]
 
         if recipe:
             summary = self.tools.get_recipe_summary(recipe)
@@ -507,9 +502,8 @@ class AaharSetuAgent:
             "recipe": recipe,
             "recipe_summary": summary,
             "allergen_warnings": warnings,
-            "clarification_questions": (
-                self.session.clarification_questions
-            ),
+            "clarification_questions": pending,
+            "clarification_questions_kn": questions_kn,
             "maker_confirmed": self.session.maker_confirmed,
             "spoken_response": self.spoken_response,
             "audio_path": self.audio_path,
