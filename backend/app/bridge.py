@@ -203,6 +203,13 @@ def upcoming(label: Label) -> list[RuleFlag]:
     return [_as(RuleFlag, _flag_for_contract(f)) for f in p4_upcoming(_label_for_p4(label))]
 
 
+def _standard_name(name: str) -> str:
+    """P4's one name for an ingredient ("Peanuts" -> "groundnut"), or the name itself if P4 doesn't know it."""
+    lookup = _real("p4.allergens.lookup")
+    known = lookup(name).get("canonical_name") if lookup and name else None
+    return known or " ".join((name or "").lower().split())
+
+
 def cost(product, recipe, prices, on_date: date) -> CostBreakdown:
     p4_cost = _real("p4.costing.cost")
     if p4_cost is None:
@@ -210,9 +217,12 @@ def cost(product, recipe, prices, on_date: date) -> CostBreakdown:
 
     product_d, recipe_d = _as_dict(product), _as_dict(recipe)
     mine = {p.name: p for p in prices if getattr(p.source, "value", p.source) == "maker"}
+    # Gemini may say "Peanuts" where her price list says "groundnut": match on P4's standard name too.
+    # Oldest first, so if two of her prices share a standard name the newest one is used.
+    by_standard = {_standard_name(p.name): p for p in sorted(mine.values(), key=lambda p: p.as_of)}
     price_rows, missing = [], []
     for ingredient in recipe_d.get("ingredients", []):
-        price = mine.get(ingredient.get("name"))
+        price = mine.get(ingredient.get("name")) or by_standard.get(_standard_name(ingredient.get("name")))
         if price is None:
             missing.append(ingredient.get("name"))  # no price of hers: never guess one, ask her
             continue

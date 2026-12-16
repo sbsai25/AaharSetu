@@ -96,3 +96,22 @@ def test_label_template_is_checked_by_p4_without_batch_fields_blocking():
     assert "LM_CONSUMER_CARE" not in flags
     assert "LM_UNIT_SALE_PRICE" not in flags
     assert label.unit_sale_price == "₹80.00 per 100 g"  # ₹80 for a 100 g pack
+
+
+def test_cost_matches_her_prices_when_gemini_uses_another_name():
+    def price(name, per_kg):
+        return IngredientPrice(maker_id=1, name=name, price_per_kg=per_kg, as_of=date.today(), source=PriceSource.maker)
+
+    def recipe(*names):
+        return Recipe(product_id=1, version=1, yield_g=600, confirmed=True,
+                      ingredients=[{"name": n, "qty_g": 200} for n in names])
+
+    product = Product(id=1, name="Chutney Pudi", name_kn="", code_prefix="CP", category="powder", pack_size_g=100,
+                      current_price=80, shelf_life_days=30, maker_id=1, costing_inputs={"packaging_per_pack": 2})
+    prices = [price("groundnut", 140), price("roasted gram", 120), price("dry red chilli (byadagi)", 380)]
+    same = bridge.cost(product, recipe("groundnut", "roasted gram", "dry red chilli (byadagi)"), prices, date.today())
+    other = bridge.cost(product, recipe("Peanuts", "Roasted split gram", "Dry red chili"), prices, date.today())
+    assert other.stale_prices == []
+    assert other.cost_per_pack == same.cost_per_pack
+    # a name nobody knows is still asked about, never priced by guessing
+    assert bridge.cost(product, recipe("mystery masala"), prices, date.today()).stale_prices == ["mystery masala"]
