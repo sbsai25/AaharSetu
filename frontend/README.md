@@ -72,6 +72,4 @@ FoSCoS, ONDC and WhatsApp use the supplied demo connectors. The QR page is publi
 
 The seed rehearsal displays ₹95.83 cost per pack, ₹119.79 suggested price, and ₹80 current price, with curry leaves flagged as stale. The template shows batch number, manufacture date, and best-before as informational until the batch is logged.
 
-[Synthetic Kannada recipe and answer clips](../demo/rehearsal/README.md) can be used to warm the exact-file offline cache and rehearse the full voice flow.
-
 For the request formats and module diagnostics, open [the API docs](http://localhost:8000/docs) and check `GET /dev/modules`.
