@@ -1,10 +1,46 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, ArrowRight, ExternalLink, Package, QrCode, Search } from 'lucide-react';
+import { createPortal, flushSync } from 'react-dom';
+import { AlertTriangle, ArrowRight, ExternalLink, Package, Printer, QrCode, Search } from 'lucide-react';
 import QRCode from 'qrcode';
 import { api } from './api.js';
 import { Brand, DataList, ErrorLine, statusLabel } from './ui.jsx';
 
-function TraceLink({ code, kn }) {
+const MAX_STICKERS = 200;
+const shortDate = value => new Date(`${value}T00:00:00`).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+
+// The stickers for one batch, one per pack. Hidden on screen; styles.css shows only this when printing.
+function StickerSheet({ batch, product, qr, copies }) {
+  return createPortal(<div className="sticker-sheet">{Array.from({ length: copies }, (_, index) => <div className="sticker" key={index}>
+    <img src={qr} alt=""/>
+    <div><strong>{product?.name}</strong><strong lang="kn">{product?.name_kn}</strong>
+      <span>Batch: <b>{batch.code}</b></span>
+      <span>Made: {shortDate(batch.made_on)}</span>
+      <span>Best before: {shortDate(batch.best_before)}</span>
+      <small>Scan to check this batch<br/><span lang="kn">ಬ್ಯಾಚ್ ಪರಿಶೀಲಿಸಲು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ</span></small></div>
+  </div>)}</div>, document.body);
+}
+
+function PrintStickers({ batch, product, qr, kn }) {
+  const t = (english, kannada) => kn ? kannada : english;
+  const [copies, setCopies] = useState(String(batch.packs));
+  const [sheet, setSheet] = useState(0);
+  const count = Number(copies);
+  const valid = Number.isInteger(count) && count >= 1 && count <= MAX_STICKERS;
+  return <form className="packs print-stickers" onSubmit={event => {
+    event.preventDefault();
+    if (!valid) return;
+    flushSync(() => setSheet(count)); // the sheet must be on the page before the print window opens
+    window.print();
+  }}>
+    <label className="form-label">{t('Stickers to print', 'ಮುದ್ರಿಸಬೇಕಾದ ಸ್ಟಿಕ್ಕರ್‌ಗಳು')}
+      <input type="number" inputMode="numeric" min="1" max={MAX_STICKERS} value={copies} onChange={event => setCopies(event.target.value)} required/></label>
+    <button className="primary" disabled={!valid}><Printer size={16}/>{t('Print stickers', 'ಸ್ಟಿಕ್ಕರ್ ಮುದ್ರಿಸಿ')}</button>
+    {sheet > 0 && <StickerSheet batch={batch} product={product} qr={qr} copies={sheet}/>}
+  </form>;
+}
+
+function TraceLink({ batch, product, kn }) {
+  const { code } = batch;
   const t = (english, kannada) => kn ? kannada : english;
   const [qr, setQr] = useState('');
   const url = new URL(`/b/${encodeURIComponent(code)}`, window.location.origin).href;
@@ -20,11 +56,12 @@ function TraceLink({ code, kn }) {
     <a className="secondary" href={url} target="_blank" rel="noreferrer"><ExternalLink size={16}/>{t('Open public batch page', 'ಸಾರ್ವಜನಿಕ ಬ್ಯಾಚ್ ಪುಟ ತೆರೆಯಿರಿ')}</a>
     {qr && <a className="secondary" href={qr} download={`${code}-qr.png`}>{t('Save QR image', 'QR ಚಿತ್ರ ಉಳಿಸಿ')}</a>}
     {localOnly && <p className="muted">Open this workspace by its network address before making a QR for another device.</p>}
+    {qr && batch.status === 'active' && <PrintStickers batch={batch} product={product} qr={qr} kn={kn}/>}
   </div>;
 }
 
 export function Batches({ workspace, kn, busy, run, onDraft, goWorkflow, batchId, onSelect }) {
-  const { batches, approval } = workspace;
+  const { batches, approval, product } = workspace;
   const t = (english, kannada) => kn ? kannada : english;
   const batch = batches?.find(item => item.id === batchId) || batches?.[0];
   if (!batch) return <section className="card flow-card"><h2>{t('Batch ledger', 'ಬ್ಯಾಚ್ ದಾಖಲೆ')}</h2><p className="muted">Batches logged by the backend will appear here.</p></section>;
@@ -36,11 +73,11 @@ export function Batches({ workspace, kn, busy, run, onDraft, goWorkflow, batchId
         onClick={() => onSelect(item.id)} aria-pressed={batch.id === item.id}><strong>{item.code}</strong>
         <span>{item.made_on} · {item.packs} {t('packs', 'ಪ್ಯಾಕ್‌ಗಳು')}</span><span className={`tag ${item.status}`}>{statusLabel(item.status, kn)}</span></button>)}</div>
     </section>
-    <BatchDetails key={batch.id} batch={batch} approval={approval} busy={busy} run={run} onDraft={onDraft} goWorkflow={goWorkflow} kn={kn}/>
+    <BatchDetails key={batch.id} batch={batch} product={product} approval={approval} busy={busy} run={run} onDraft={onDraft} goWorkflow={goWorkflow} kn={kn}/>
   </div>;
 }
 
-function BatchDetails({ batch, approval, busy, run, onDraft, goWorkflow, kn }) {
+function BatchDetails({ batch, product, approval, busy, run, onDraft, goWorkflow, kn }) {
   const t = (english, kannada) => kn ? kannada : english;
   const [status, setStatus] = useState(null);
   const [buyers, setBuyers] = useState(null);
@@ -62,7 +99,7 @@ function BatchDetails({ batch, approval, busy, run, onDraft, goWorkflow, kn }) {
   return <section className="card flow-card">
     <div className="side-head"><div className="head-icon"><QrCode size={20}/></div><h2>{batch.code}</h2><span className={`tag ${batch.status}`}>{statusLabel(batch.status, kn)}</span></div>
     <DataList entries={[[t('Packs', 'ಪ್ಯಾಕ್‌ಗಳು'), batch.packs], [t('Made on', 'ತಯಾರಿಸಿದ ದಿನ'), batch.made_on], [t('Best before', 'ಬಳಕೆಗೆ ಸೂಕ್ತ ದಿನಾಂಕ'), batch.best_before], [t('Void reason', 'ರದ್ದತಿಯ ಕಾರಣ'), batch.void_reason]]}/>
-    {batch.status !== 'void' && <TraceLink code={batch.code} kn={kn}/>}
+    {batch.status !== 'void' && <TraceLink batch={batch} product={product} kn={kn}/>}
     <div className="divider"/>
     <h3>{t('Buyer trace and recall', 'ಖರೀದಿದಾರರ ಪತ್ತೆ ಮತ್ತು ಹಿಂಪಡೆಯುವಿಕೆ')}</h3>
     <button className="secondary" disabled={busy} onClick={getBuyers}><Search size={16}/>{t('Check recorded buyers', 'ದಾಖಲಾದ ಖರೀದಿದಾರರನ್ನು ನೋಡಿ')}</button>

@@ -238,3 +238,20 @@ input:not([type=file]) { background: #fffefa; color: var(--ink); border: 1px sol
 .flow-card, .recipe-card { padding: 15px; }
 .secondary, .primary { border-radius: 12px; overflow-wrap: anywhere; }
 .public-page { max-width: 460px; }
+
+/* Pack stickers: hidden on screen. When printing, only the sticker sheet is shown (A4, 3 across). */
+.print-stickers { flex-basis: 100%; }
+.print-stickers .form-label { flex: 0 1 170px; }
+.sticker-sheet { display: none; }
+@media print {
+  @page { size: A4; margin: 8mm; }
+  html:has(.sticker-sheet), body:has(.sticker-sheet) { background: white !important; margin: 0; min-height: 0; }
+  html:has(.sticker-sheet)::before, html:has(.sticker-sheet)::after, body:has(.sticker-sheet)::before, body:has(.sticker-sheet)::after { display: none !important; }
+  body:has(.sticker-sheet) > :not(.sticker-sheet) { display: none !important; }
+  .sticker-sheet { display: grid; grid-template-columns: repeat(3, 63mm); gap: 2mm; color: black; }
+  .sticker { display: flex; align-items: center; gap: 1mm; height: 33mm; padding: 1mm; border: .2mm dashed #999; box-sizing: border-box; break-inside: avoid; overflow: hidden; }
+  .sticker img { width: 28mm; height: 28mm; flex: none; }
+  .sticker div { display: grid; gap: .5mm; font-size: 6.5pt; line-height: 1.25; }
+  .sticker strong { font-size: 8.5pt; }
+  .sticker small { font-size: 5.5pt; margin-top: .5mm; }
+}
