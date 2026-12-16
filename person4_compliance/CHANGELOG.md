@@ -19,3 +19,7 @@
 - Replaced the generic 1 July 2027 placeholder with source-grounded, dated notices for the 2027 amendment and the 2028 milk-logo amendment.
 - Added `docs/fssai_amendment_source_review.md` with the six-notification register, commencement dates, product-specific scope and remaining validation work.
 - Kept amendment notices informational; no blanket product applicability or legal certification is claimed.
+
+## 2026-12-16 — IFCT values removed
+- Removed IFCT 2017 values and mapping records until written ICMR-NIN permission is confirmed; labels now show nutrition as incomplete.
+- Nutrition calculations are tested with made-up numbers.

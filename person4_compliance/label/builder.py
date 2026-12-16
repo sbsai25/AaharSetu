@@ -294,7 +294,7 @@ def _nutrition_per_100g(
         "data_quality_note": (
             "Ingredient-level nutrition estimate combining primary ICMR-NIN IFCT 2017 Tables 1/5/6/7 entries with "
             "proxies/unverified items where applicable. Table 12 % FAME values are never added as g/100g, and missing values remain None (never 0)."
-        ),
+        ) if lookup else "Nutrition values are not included in this prototype, so no estimate is shown.",
     }
 
 

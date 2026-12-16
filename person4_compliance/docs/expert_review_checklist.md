@@ -21,6 +21,8 @@
 - [ ] **INS 330, INS 300, INS 322, INS 500(ii), INS 420:** Confirm Table-1 GMP exclusions, Reg 2.4 papad `INS 500(ii)` alkaline-salt rules, and `INS 420` `>=10%` polyol laxative warning text under 10 Sep 2021 Gazette.
 
 ## 3. Nutrition Data Gaps (`ifct_subset.csv` & `builder.py`)
+> IFCT values are not included in the current version (see `ifct_mapping_status.md`). These items apply before they are added back.
+
 - [ ] **Official NIN PDF Page Check & Redistribution Rights:** Obtain ICMR-NIN IFCT 2017 page-by-page verification and written NIN permission before commercial deployment.
 - [ ] **Unextracted Reg 5(3) Micronutrients:** Complete Table 6 (`total_sugars_g`), Table 7 (`saturated_fat_g`), `trans_fat_g` (especially commercial oils/ghee), `cholesterol_mg` (for ghee `T013`, milk `L002`, paneer `L003`), and Table 5 (`sodium_mg` for spices/millets/pulses currently left `None`/unknown).
 - [ ] **Salt Sodium Assay (`salt`):** Verify supplier NaCl purity / iodine grade (AaharSetu refuses to assume `0 mg` sodium and leaves `sodium_mg` blank until supplier assay / analytical value is verified).

@@ -46,7 +46,8 @@ export function ApprovalCard({ approval, onDecide, busy, demoRules, kn }) {
         ['Net quantity', p.net_qty], ['MRP', rupees(p.mrp)], ['Unit sale price', p.unit_sale_price],
         ['Batch', p.batch_no], ['Made on', p.mfg_date], ['Best before', p.best_before],
         ['Registration', p.fssai_no], ['Packer address', p.packer_address], ['Vegetarian mark', p.veg_mark != null ? (p.veg_mark ? 'Yes' : 'No') : undefined]]}/>
-      {p.nutrition_per_100g && <details><summary>Nutrition per 100 g</summary><DataList entries={Object.entries(p.nutrition_per_100g).map(([key, value]) => [key.replaceAll('_',' '), String(value)])}/></details>}
+      {p.nutrition_per_100g && !Object.keys(p.nutrition_per_100g).length && <p>Nutrition values aren't included in this prototype.</p>}
+      {Object.keys(p.nutrition_per_100g || {}).length > 0 && <details><summary>Nutrition per 100 g</summary><DataList entries={Object.entries(p.nutrition_per_100g).map(([key, value]) => [key.replaceAll('_',' '), String(value)])}/></details>}
       {p.flags?.map((flag, index) => <div key={index} className="warning"><strong>{flag.severity} · {flag.rule_id}</strong>
         <p>{(kn && flag.message_kn) || flag.message_en}</p>
         <p>{flag.suggested_fix}</p><small>{flag.citation}</small></div>)}

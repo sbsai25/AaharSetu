@@ -73,7 +73,7 @@ All visitors share one demo maker. The demo data resets when someone opens the a
 | Batch records, QR codes, stickers and public batch page | Lakshmi, her buyers, phone numbers and purchase prices |
 | Buyer tracing, recall and retry steps | |
 
-**Limits.** AaharSetu supports decisions; it does not certify legal compliance. The rules need review by a qualified food-law expert, and the nutrition values are estimates, before any commercial use. There is no login in this prototype. See the [expert review checklist](person4_compliance/docs/expert_review_checklist.md) for open questions.
+**Limits.** AaharSetu supports decisions; it does not certify legal compliance. The rules need review by a qualified food-law expert before any commercial use. Labels show no nutrition values: the app can calculate them, but the source data (ICMR-NIN's Indian Food Composition Tables 2017) needs written permission, so it is not included. There is no login in this prototype. See the [expert review checklist](person4_compliance/docs/expert_review_checklist.md) for open questions.
 
 ## Run it locally
 
@@ -117,7 +117,7 @@ python -m pytest person2_ai
 | [`frontend/`](frontend) | Voice screen, approval cards, batches, stickers and public QR page |
 | [`backend/`](backend) | API, agent runner, batch ledger, recall, simulated services and demo data |
 | [`person2_ai/`](person2_ai) | Kannada speech, recipe extraction, units and follow-up questions |
-| [`person4_compliance/`](person4_compliance) | Allergens, label rules, nutrition estimates and costing |
+| [`person4_compliance/`](person4_compliance) | Allergens, label rules, nutrition calculation and costing |
 | [`contracts/schemas.md`](contracts/schemas.md) | Data formats shared by all four parts |
 
 ## Team

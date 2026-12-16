@@ -10,6 +10,14 @@ from rules.checklist import checklist_status
 
 TODAY = date(2026, 12, 5)
 
+
+@pytest.fixture
+def sample_nutrition(monkeypatch):
+    """The real nutrition values are not shipped, so the calculations are tested with made-up round numbers."""
+    from pathlib import Path
+    import label.builder
+    monkeypatch.setattr(label.builder, "DATA", Path(__file__).with_name("sample_nutrition.csv"))
+
 def test_missing_fssai_is_flagged():
     flags = check_label({"product_name": "Pudi"}, TODAY)
     assert "LABEL_FSSAI_NUMBER" in {x["rule_id"] for x in flags}
@@ -90,33 +98,25 @@ def test_price_alert_and_stale_price():
     stale = price_alert({"name":"groundnut", "price_per_kg":118, "as_of":"2026-10-01"}, as_of=TODAY)
     assert stale["price_stale"] is True
 
-def test_nutrition_subset_has_30_or_more_entries_and_provenance():
-    with open("data/ifct_subset.csv", newline="", encoding="utf-8") as f:
-        rows = list(csv.DictReader(f))
-    assert len(rows) >= 30
-    assert all(row["data_quality"] for row in rows)
-    assert all(row["source_note"] for row in rows)
+def test_ifct_values_are_not_shipped_and_label_says_so():
+    """ICMR-NIN's written permission is needed to store IFCT values in a product, so both files hold headings only."""
+    from pathlib import Path
+    data = Path(__file__).resolve().parents[1] / "data"
+    for name in ("ifct_subset.csv", "ifct_mapping_register.csv"):
+        with (data / name).open(newline="", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            assert reader.fieldnames[0] == "ingredient"
+            assert list(reader) == []
+
+    lab = build_label({"product_name": "Pudi", "ingredients": [{"name": "groundnut", "qty_g": 100}], "yield_g": 100, "pack_size_g": 100}, {}, {})
+    assert lab["nutrition_status"] == "incomplete"
+    assert lab["nutrition_per_100g"] == {}  # nothing is guessed
+    assert lab["nutrition_coverage_pct"] == 0.0
+    assert lab["allergens_detected"] == ["peanut"]  # allergen checks don't need the nutrition data
 
 def test_legal_metrology_consumer_care_flag():
     flags = check_label({"mrp":100,"unit_sale_price":1}, TODAY)
     assert "LM_CONSUMER_CARE" in {x["rule_id"] for x in flags}
-
-
-def test_ifct_mapping_register_covers_all_subset_rows():
-    import csv
-    from pathlib import Path
-    root = Path(__file__).resolve().parents[1]
-    with (root / 'data' / 'ifct_subset.csv').open(newline='', encoding='utf-8') as f:
-        subset_rows = list(csv.DictReader(f))
-    assert all(None not in r for r in subset_rows)
-    subset = {r['ingredient']: r for r in subset_rows}
-    with (root / 'data' / 'ifct_mapping_register.csv').open(newline='', encoding='utf-8') as f:
-        register = {r['ingredient']: r for r in csv.DictReader(f)}
-    assert len(subset) == 46
-    assert len(register) == len(subset)
-    assert set(subset.keys()) == set(register.keys())
-    # Verified NIN IFCT 2017 codes are populated cleanly
-    # Unsupported/unverified entries stay honestly blank rather than fabricated
 
 
 def test_additive_ins_414_and_sulphite_e223_resolution():
@@ -177,7 +177,7 @@ def test_kannada_ingredients_distinct_items_and_compound_propagation():
     assert "LABEL_CROSS_CONTAMINATION" in {f["rule_id"] for f in flags}
 
 
-def test_additives_food_categories_and_nutrition_audit():
+def test_additives_food_categories_and_nutrition_audit(sample_nutrition):
     from rules.kb import lookup_additive, lookup_food_category, audit_nutrition_subset_coverage
 
     a414 = lookup_additive("INS 414")
@@ -191,10 +191,7 @@ def test_additives_food_categories_and_nutrition_audit():
     assert lookup_food_category("unmapped_internal_key")["status"] == "unknown"
 
     audit = audit_nutrition_subset_coverage()
-    assert audit["ifct_rows_count"] >= 45
-    assert audit["verified_ifct_codes_count"] >= 35
-    assert "besan" in audit["per_nutrient_populated_pct"] or audit["unverified_ifct_codes_count"] >= 1
-    assert "niger seed" not in audit["missing_from_ifct"]
+    assert audit["ifct_rows_count"] == 0  # values are not shipped
     assert "garam masala" in audit["missing_from_ifct"]
 
     # Unknown macro ingredient nutrition stays incomplete (never fabricated)
@@ -203,7 +200,7 @@ def test_additives_food_categories_and_nutrition_audit():
     assert "energy_kcal" in lab["nutrition_missing_nutrients"]
 
 
-def test_nutrition_calculations_units_missing_values_and_lakshmi_recipe():
+def test_nutrition_calculations_units_missing_values_and_lakshmi_recipe(sample_nutrition):
     import json
     from pathlib import Path
     from label.builder import convert_nutrient_units
@@ -228,6 +225,8 @@ def test_nutrition_calculations_units_missing_values_and_lakshmi_recipe():
         {},
     )
     assert sug_oil["nutrition_calculation_methodology"] == "yield_adjusted_raw_ifct_summation_per_100g"
+    # Energy per 100g finished weight (90g yield): ((50*400 + 50*900)/100) * 100 / 90 = 722.22 kcal
+    assert sug_oil["nutrition_per_100g"]["energy_kcal"] == 722.22
     assert sug_oil["nutrition_per_100g"]["added_sugars_g"] == 55.56
     assert sug_oil["nutrition_reg_5_3_per_100g"]["trans_fat_g"] is None  # never defaulted to 0
     assert "trans_fat_g" in sug_oil["nutrition_missing_nutrients"]
@@ -249,7 +248,7 @@ def test_nutrition_calculations_units_missing_values_and_lakshmi_recipe():
     assert lakshmi_label["nutrition_reg_5_3_per_100g"]["sodium_mg"] is None
 
 
-def test_kannada_disambiguation_blocks_ambiguous_terms_and_accepts_explicit_kannada():
+def test_kannada_disambiguation_blocks_ambiguous_terms_and_accepts_explicit_kannada(sample_nutrition):
     # 'kadale' (ಕಡಲೆ) MUST NOT silently pick Bengal gram OR Groundnut (peanut allergen risk)
     amb = allergen_info("ಕಡಲೆ")
     assert amb["status"] == "unknown"
@@ -342,15 +341,8 @@ def test_amendment_lifecycle_and_historical_rule_versions():
     assert len(aug_2027["LABEL_NUTRITION_V2027"]["historical_versions"]) >= 1
 
 
-def test_phase3_provenance_no_false_verified_and_unit_qty_conversion():
-    from rules.kb import audit_nutrition_subset_coverage
+def test_phase3_provenance_no_false_verified_and_unit_qty_conversion(sample_nutrition):
     from label.builder import normalize_quantity_to_grams
-
-    audit = audit_nutrition_subset_coverage()
-    assert audit["ifct_rows_count"] == 46
-    assert audit["primary_pdf_verified_rows_count"] == 36
-    assert audit["secondary_cited_rows_count"] == 0
-    assert audit["proxy_rows_count"] == 5
 
     # Unit quantity normalization
     assert normalize_quantity_to_grams({"name": "salt", "qty": 30, "unit": "g"}) == 30.0
@@ -476,9 +468,7 @@ def test_phase3_1_fail_closed_additives_in_label_pipeline():
     assert "LM_UNIT_SALE_PRICE" not in by_id
 
 
-def test_phase4_authoritative_kb_corrections_and_non_fabricated_ifct():
-    import csv
-    from pathlib import Path
+def test_phase4_authoritative_kb_corrections():
     from rules.kb import classify_product_category, lookup_additive
 
     # Note 91 clarified via Appendix A Version 3 (01.08.2025) & exact Benzoate limits documented cleanly
@@ -494,22 +484,8 @@ def test_phase4_authoritative_kb_corrections_and_non_fabricated_ifct():
     c1222 = next(c for c in cls["candidates"] if c["fcs_code"] == "12.2.2")
     assert "Puliyogare mix" in c1222["when_supported"]
 
-    reg_path = Path(__file__).resolve().parents[1] / "data" / "ifct_mapping_register.csv"
-    sub_path = Path(__file__).resolve().parents[1] / "data" / "ifct_subset.csv"
-    rows = list(csv.DictReader(reg_path.open(encoding="utf-8")))
-    sub = {r["ingredient"]: r for r in csv.DictReader(sub_path.open(encoding="utf-8"))}
-    assert len(rows) == 46
-    coded = [r for r in rows if r["ifct_food_code"]]
-    uncoded = [r for r in rows if not r["ifct_food_code"]]
-    assert len(coded) == 41 and len(uncoded) == 5
-    assert {r["ifct_page"] for r in uncoded} == {"not_in_ifct_2017_raw", "not_applicable_mineral"}
 
-    gn = next(r for r in rows if r["ingredient"] == "groundnut")
-
-    # Fixed soluble-fibre->Na copy errors, Table 1/7 corrections, and Table 12 % FAME distinctions
-
-
-def test_phase4_2_table12_fame_safety_category99_and_fail_closed_additives():
+def test_phase4_2_table12_fame_safety_category99_and_fail_closed_additives(sample_nutrition):
     import csv
     from pathlib import Path
     from rules.kb import check_additive_for_category, classify_product_category, load_additives
@@ -532,6 +508,9 @@ def test_phase4_2_table12_fame_safety_category99_and_fail_closed_additives():
     assert reg53["cholesterol_mg"] is None
     assert "Table 1 CHOAVLDF" in ghee_oil_mix["nutrition_carbohydrates_basis"]
     prov_by_ing = {p["matched_entry"]: p for p in ghee_oil_mix["nutrition_provenance"]}
+    assert prov_by_ing["coconut oil"]["table12_tsfa_pct_fame"] == 90.0
+    assert prov_by_ing["ghee"]["table12_tsfa_pct_fame"] == 70.0
+    assert prov_by_ing["ghee"]["table12_elaidic_trans_pct_fame"] == 0.5
 
     # 2. Every additive category_limit must remain fail-closed unless explicitly source_verified_appendix_a + True
     for a in load_additives():
@@ -562,10 +541,7 @@ def test_phase4_2_table12_fame_safety_category99_and_fail_closed_additives():
     assert any(r["category_or_route_code"] == "99" and r["candidate_or_primary"] == "foscos_statutory_distinction" for r in cat_rows)
 
 
-def test_phase4_3_label_status_blocked_on_additive_and_ifct_closure():
-    import csv
-    from pathlib import Path
-
+def test_phase4_3_label_status_blocked_on_additive():
     # Prohibited or unknown additive must set BOTH can_finalize=False AND label_status="draft_blocked"
     maker = {"name": "Lakshmi", "address": "Tumakuru", "consumer_care_phone": "9999999999"}
     base_ing = {"name": "roasted gram", "qty_g": 99}
@@ -586,14 +562,3 @@ def test_phase4_3_label_status_blocked_on_additive_and_ifct_closure():
     )
     assert lbl_unk["can_finalize"] is False
     assert lbl_unk["label_status"] == "draft_blocked"
-
-    # Recheck all 36 verified_ifct_primary records preserve primary citations and unknown trans/dairy cholesterol
-    sub_path = Path(__file__).resolve().parents[1] / "data" / "ifct_subset.csv"
-    rows = list(csv.DictReader(sub_path.open(encoding="utf-8")))
-    prim = [r for r in rows if r["data_quality"] == "verified_ifct_primary"]
-    assert len(prim) == 36
-    for r in prim:
-        assert r["ifct_food_code"]
-        assert r["trans_fat_g"] == ""
-        if r["cholesterol_applicable"] == "true":
-            assert r["cholesterol_mg"] == ""
