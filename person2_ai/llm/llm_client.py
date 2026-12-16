@@ -7,6 +7,9 @@ MODEL = "gemini-3.5-flash-lite"
 API_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
 
 
+ATTEMPTS = 5  # waits 2, 4, 6, 8 s in between: Gemini's "overloaded" (503) usually clears within seconds
+
+
 def generate_text(prompt: str) -> str:
     """Send a prompt to Gemini with automatic retries."""
 
@@ -32,7 +35,7 @@ def generate_text(prompt: str) -> str:
         },
     }
 
-    for attempt in range(3):
+    for attempt in range(ATTEMPTS):
         try:
             response = httpx.post(
                 API_URL,
@@ -42,8 +45,8 @@ def generate_text(prompt: str) -> str:
             )
 
             if response.status_code in (429, 500, 502, 503, 504):
-                if attempt < 2:
-                    wait = 2 ** (attempt + 1)
+                if attempt < ATTEMPTS - 1:
+                    wait = 2 * (attempt + 1)
                     print(f"Gemini temporarily unavailable. Retrying in {wait}s...")
                     time.sleep(wait)
                     continue
@@ -57,8 +60,8 @@ def generate_text(prompt: str) -> str:
                 raise RuntimeError(f"Unexpected Gemini response: {data}")
 
         except httpx.RequestError:
-            if attempt == 2:
+            if attempt == ATTEMPTS - 1:
                 raise
-            time.sleep(2 ** (attempt + 1))
+            time.sleep(2 * (attempt + 1))
 
-    raise RuntimeError("Gemini failed after 3 attempts")
+    raise RuntimeError(f"Gemini failed after {ATTEMPTS} attempts")

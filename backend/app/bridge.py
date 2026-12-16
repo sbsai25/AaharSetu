@@ -210,6 +210,16 @@ def _standard_name(name: str) -> str:
     return known or " ".join((name or "").lower().split())
 
 
+def known_name(name: str, name_kn: str = "") -> str:
+    """The ingredient name to save: P4's standard one, so the label reads the same whatever Gemini called it
+    ("Peanuts", "Kadalekayi" -> "groundnut"). If the English name is unknown, the Kannada one Gemini also sends
+    is tried. Unknown in both -> unchanged, so it still blocks the label until she answers."""
+    lookup = _real("p4.allergens.lookup")
+    if lookup is None:
+        return name
+    return lookup(name).get("canonical_name") or lookup(name_kn).get("canonical_name") or name
+
+
 def cost(product, recipe, prices, on_date: date) -> CostBreakdown:
     p4_cost = _real("p4.costing.cost")
     if p4_cost is None:

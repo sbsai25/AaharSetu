@@ -17,11 +17,21 @@ FIXED_MASS_UNITS = {
     "kilograms": 1000,
     "ಕಿಲೋ": 1000,
     "ಕೆಜಿ": 1000,
+    "ಕೆ.ಜಿ": 1000,
+    "ಕೆ.ಜಿ.": 1000,
+    "ಕಿಲೊ": 1000,
+    "ಕಿಲೋಗ್ರಾಂ": 1000,
+    "ಕಿಲೋಗ್ರಾಮ್": 1000,
+    "kgs": 1000,
 
     "g": 1,
     "gram": 1,
     "grams": 1,
     "ಗ್ರಾಂ": 1,
+    "ಗ್ರಾಮ್": 1,  # speech-to-text writes both spellings, even in one sentence
+    "ಗ್ರಾಮ": 1,
+    "gm": 1,
+    "gms": 1,
 
     "half kg": 500,
     "ardha kg": 500,

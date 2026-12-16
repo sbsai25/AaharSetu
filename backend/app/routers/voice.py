@@ -125,10 +125,10 @@ def _talk(maker: Maker):
     return talk
 
 
-async def _read(audio: Optional[UploadFile]) -> tuple[bytes, str] | None:
+def _read(audio: Optional[UploadFile]) -> tuple[bytes, str] | None:
     if audio is None:
         return None
-    data = await audio.read()
+    data = audio.file.read()
     if not data:
         raise api_error(422, "empty_audio", "The audio file is empty.")
     return data, Path(audio.filename or "").suffix
@@ -147,7 +147,7 @@ def _to_backend_ingredient(item: dict) -> Ingredient:
     """
     qty = None if item.get("requires_confirmation") else item.get("qty_g")
     return Ingredient(
-        name=item["name"], name_kn=item.get("name_kn") or "", qty_g=qty,
+        name=bridge.known_name(item["name"], item.get("name_kn") or ""), name_kn=item.get("name_kn") or "", qty_g=qty,
         sub_ingredients=item.get("sub_ingredients") or [],
         confidence=item.get("confidence", 1.0),
         allergen_status="confirmed" if item.get("allergen_status") == "confirmed" else None,
@@ -155,23 +155,25 @@ def _to_backend_ingredient(item: dict) -> Ingredient:
 
 
 # ---- routes ----
+# Plain `def`, not `async def`: FastAPI then runs each one in a background thread. Sarvam and Gemini can take
+# many seconds, and with `async def` the whole server froze meanwhile, /health included, so Render restarted it.
 
 @router.post("/stt", response_model=Transcript)
-async def speech_to_text(audio: UploadFile = File(...), lang: str = Form("kn"),
+def speech_to_text(audio: UploadFile = File(...), lang: str = Form("kn"),
                          _maker: Maker = Depends(current_maker)):
     """Audio -> text (Sarvam, via P2). Any format ffmpeg reads: webm, ogg, m4a, wav."""
-    data, suffix = await _read(audio)
+    data, suffix = _read(audio)
     return Transcript(**_p2_call(bridge.transcribe, data, suffix, lang))
 
 
 @router.post("/recipe", response_model=RecipeTalk)
-async def start_recipe(audio: Optional[UploadFile] = File(None), transcript: Optional[str] = Form(None),
+def start_recipe(audio: Optional[UploadFile] = File(None), transcript: Optional[str] = Form(None),
                        maker: Maker = Depends(current_maker), session: Session = Depends(get_session)):
     """She speaks her recipe (audio) or it's typed (transcript). Starts a new conversation."""
     _need_one(audio, transcript)
     talk = _p2_call(bridge.new_recipe_agent)
     _talks[maker.id] = talk
-    upload = await _read(audio)
+    upload = _read(audio)
     with bridge.ai_memory(session) as mem:
         if upload:
             with bridge.audio_file(*upload) as path:
@@ -189,7 +191,7 @@ def recipe_status(maker: Maker = Depends(current_maker)):
 
 
 @router.post("/recipe/answer", response_model=RecipeTalk)
-async def answer(audio: Optional[UploadFile] = File(None), transcript: Optional[str] = Form(None),
+def answer(audio: Optional[UploadFile] = File(None), transcript: Optional[str] = Form(None),
                  maker: Maker = Depends(current_maker), session: Session = Depends(get_session)):
     """Her spoken or typed reply: an answer to the agent's question, or a correction on the read-back."""
     _need_one(audio, transcript)
@@ -203,7 +205,7 @@ async def answer(audio: Optional[UploadFile] = File(None), transcript: Optional[
         said_key = "correction_transcript"
     else:
         raise api_error(409, "voice_wrong_step", f"Nothing to answer: the recipe talk is '{state}'.")
-    upload = await _read(audio)
+    upload = _read(audio)
     with bridge.ai_memory(session) as mem:
         if upload:
             with bridge.audio_file(*upload) as path:
