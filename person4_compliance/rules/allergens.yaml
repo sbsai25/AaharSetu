@@ -1,30 +1,299 @@
-# Prototype ingredient map. Commercial compound products must be checked against their bought-pack ingredient list.
+# Reviewed prototype ingredient, compound-ingredient, and allergen knowledge base.
+# Covers Karnataka home-based food ingredients (English + Kannada transliterations/names),
+# sub-ingredients, additive aliases, and all 8 FSSAI Regulation 5(14) priority allergen categories.
 # An item absent from this map is UNKNOWN and blocks final label approval.
+# Verification status: source_reviewed_expert_review_required unless marked needs_review.
 aliases:
   asafoetida (compounded hing): hing
+  compounded hing: hing
+  inghu: hing
+  ingu: hing
+  ingu (compounded): hing
+  ಇಂಗು: hing
   dry coconut (copra): dry coconut
+  kobbari: dry coconut
+  copra: dry coconut
+  ಕೊಬ್ಬರಿ: dry coconut
+  ತೆಂಗಿನಕಾಯಿ: coconut
   dry red chilli (byadagi): dried red chilli
+  byadagi chilli: dried red chilli
+  guntur chilli: dried red chilli
+  ಬ್ಯಾಡಗಿ ಮೆಣಸಿನಕಾಯಿ: dried red chilli
+  ಒಣ ಮೆಣಸಿನಕಾಯಿ: dried red chilli
+  ಮೆಣಸಿನಕಾಯಿ: red chilli
   kadale beeja: groundnut
   kadlekai: groundnut
+  kadalekai: groundnut
   shenga: groundnut
   peanut: groundnut
+  ಕಡಲೆಕಾಯಿ: groundnut
+  ಶೇಂಗಾ: groundnut
   sesame seed: sesame
   til: sesame
   ellu: sesame
   black sesame: sesame
   white sesame: sesame
+  ಎಳ್ಳು: sesame
   bengal gram: chana dal
   gram dal: chana dal
+  kadale bele: chana dal
+  ಕಡಲೆ ಬೇಳೆ: chana dal
+  besan flour: besan
+  gram flour: besan
+  kadale hittu: besan
+  ಕಡಲೆ ಹಿಟ್ಟು: besan
   urad: urad dal
   black gram: urad dal
+  uddina bele: urad dal
+  ಉದ್ದಿನ ಬೇಳೆ: urad dal
   mustard seed: mustard
   rai: mustard
   sasive: mustard
+  ಸಾಸಿವೆ: mustard
   asafoetida: hing
   perungayam: hing
+  gurellu: niger seed
+  huchellu: niger seed
+  karale: niger seed
+  ಗುರೆಳ್ಳು: niger seed
+  ಹುಚ್ಚೆಳ್ಳು: niger seed
+  agase: flax seed
+  agase beeja: flax seed
+  alsi: flax seed
+  ಅಗಸೆ: flax seed
+  gasagase: poppy seed
+  khus khus: poppy seed
+  ಗಸಗಸೆ: poppy seed
+  putani: roasted gram
+  hurigadale: roasted gram
+  pottukadalai: roasted gram
+  ಪುಟಾಣಿ: roasted gram
+  ಹುರಿಗಡಲೆ: roasted gram
+  akki: rice
+  ಅಕ್ಕಿ: rice
+  akki hittu: rice flour
+  ಅಕ್ಕಿ ಹಿಟ್ಟು: rice flour
+  godhi hittu: wheat flour
+  atta: wheat flour
+  ಗೋಧಿ ಹಿಟ್ಟು: wheat flour
+  maida flour: maida
+  ಮೈದಾ: maida
+  rava: semolina
+  suji: semolina
+  ರವೆ: semolina
+  ರಾಗಿ: ragi
+  finger millet: ragi
+  jola: sorghum
+  jowar: sorghum
+  ಜೋಳ: sorghum
+  sajje: pearl millet
+  bajra: pearl millet
+  ಸಜ್ಜೆ: pearl millet
+  avalakki: beaten rice
+  poha: beaten rice
+  ಅವಲಕ್ಕಿ: beaten rice
+  mandakki: puffed rice
+  kadlepuri: puffed rice
+  ಮಂಡಕ್ಕಿ: puffed rice
+  ಕಡಲೆಪುರಿ: puffed rice
+  hesaru bele: moong dal
+  ಹೆಸರು ಬೇಳೆ: moong dal
+  togari bele: toor dal
+  ತೊಗರಿ ಬೇಳೆ: toor dal
+  bella: jaggery
+  ಬೆಲ್ಲ: jaggery
+  sakkare: sugar
+  ಸಕ್ಕರೆ: sugar
+  uppu: salt
+  ಉಪ್ಪು: salt
+  hunase hannu: tamarind
+  hunise: tamarind
+  ಹುಣಸೆ ಹಣ್ಣು: tamarind
+  karibevu: curry leaves
+  ಕರಿಬೇವು: curry leaves
+  bellulli: garlic
+  ಬೆಳ್ಳುಳ್ಳಿ: garlic
+  shunti: ginger
+  shunthi: ginger
+  ಶುಂಠಿ: ginger
+  ona shunti: dry ginger
+  ಒಣ ಶುಂಠಿ: dry ginger
+  kottambari beeja: coriander seed
+  dhaniya: coriander seed
+  ಕೊತ್ತಂಬರಿ ಬೀಜ: coriander seed
+  jeerige: cumin
+  jeera: cumin
+  ಜೀರಿಗೆ: cumin
+  menthya: fenugreek
+  methi: fenugreek
+  ಮೆಂತ್ಯ: fenugreek
+  arishina: turmeric
+  haldi: turmeric
+  ಅರಿಶಿನ: turmeric
+  kari menasu: black pepper
+  kaali mirch: black pepper
+  ಕಾಳು ಮೆಣಸು: black pepper
+  elakki: cardamom
+  ilaichi: cardamom
+  ಏಲಕ್ಕಿ: cardamom
+  lavanga: clove
+  ಲವಂಗ: clove
+  chakke: cinnamon
+  dalchini: cinnamon
+  ಚಕ್ಕೆ: cinnamon
+  sompu: fennel seed
+  fennel: fennel seed
+  ಸೋಂಪು: fennel seed
+  om kalu: ajwain
+  carom seed: ajwain
+  ಓಂ ಕಾಳು: ajwain
+  tuppa: ghee
+  ತುಪ್ಪ: ghee
+  haalu: milk
+  ಹಾಲು: milk
+  mosaru: curd
+  ಮೊಸರು: curd
+  benne: butter
+  ಬೆಣ್ಣೆ: butter
+  godambi: cashew
+  kaju: cashew
+  ಗೋಡಂಬಿ: cashew
+  badami: almond
+  ಬಾದಾಮಿ: almond
+  soya: soy
+  soya bean: soy
+  soybean: soy
+  soya chunks: soy
+  kadalai ennai: groundnut oil
+  kadalekayi enne: groundnut oil
+  ಕಡಲೆಕಾಯಿ ಎಣ್ಣೆ: groundnut oil
+  sunflower: sunflower oil
+  kobbari enne: coconut oil
+  ಕೊಬ್ಬರಿ ಎಣ್ಣೆ: coconut oil
+  ellu enne: sesame oil
+  gingelly oil: sesame oil
+  ಎಳ್ಳೆಣ್ಣೆ: sesame oil
+  sasive enne: mustard oil
+  ಸಾಸಿವೆ ಎಣ್ಣೆ: mustard oil
+  ins 414: gum arabic
+  e414: gum arabic
+  acacia gum: gum arabic
+  ins 223: sodium metabisulphite
+  e223: sodium metabisulphite
+  ins 211: sodium benzoate
+  e211: sodium benzoate
+  ins 202: potassium sorbate
+  e202: potassium sorbate
+  ins 330: citric acid
+  e330: citric acid
+  limbu sat: citric acid
+  ins 322: soy lecithin
+  e322: soy lecithin
+  ins 500: sodium bicarbonate
+  baking soda: sodium bicarbonate
+  ಅಡುಗೆ ಸೋಡಾ: sodium bicarbonate
+  shrimp: prawn
+  prawns: prawn
+  ಸಿಗಡಿ: prawn
+  mamsa fish: fish
+  ಮೀನು: fish
+  motte: egg
+  ಮೊಟ್ಟೆ: egg
+  ನೆಲಗಡಲೆ: groundnut
+  nelagadale: groundnut
+  ಶೇಂಗಾ ಬೀಜ: groundnut
+  shenga beeja: groundnut
+  ಬಿಳಿ ಎಳ್ಳು: sesame
+  bili ellu: sesame
+  ಕರಿ ಎಳ್ಳು: sesame
+  kari ellu: sesame
+  ಒಣ ಕೊಬ್ಬರಿ: dry coconut
+  ona kobbari: dry coconut
+  ತೆಂಗಿನಕಾಯಿ ತುರಿ: coconut
+  tengina kayi: coconut
+  ಕರಿಬೇವಿನ ಸೊಪ್ಪು: curry leaves
+  karibevina soppu: curry leaves
+  ಕಲ್ಲುಪ್ಪು: salt
+  kalluppu: salt
+  ಬೆಲ್ಲದ ಪುಡಿ: jaggery
+  bellada pudi: jaggery
+  ಗುಂಟೂರು ಮೆಣಸಿನಕಾಯಿ: dried red chilli
+  ಬ್ಯಾಡಗಿ: dried red chilli
+  ಹುರಿದ ಕಡಲೆ: roasted gram
+  hurigadale pudi: roasted gram
+  ಹುರುಳಿ: horse gram
+  huruli: horse gram
+  ಪುನರ್ಪುಳಿ: kokum
+  punarpuli: kokum
+  ಕೊತ್ತಂಬರಿ ಸೊಪ್ಪು: coriander leaves
+  kottambari soppu: coriander leaves
+  ಪುದೀನ: mint leaves
+  pudina: mint leaves
+  ಈರುಳ್ಳಿ: onion
+  eerulli: onion
+  ನಿಂಬೆಹಣ್ಣು: lemon
+  nimbe hannu: lemon
+  ಜಾಯಿಕಾಯಿ: nutmeg
+  jaikai: nutmeg
+  ಜಾವಿತ್ರಿ: mace
+  javitri: mace
+  pure hing: asafoetida resin
+  gatti ingu: asafoetida resin
+  ಗಟ್ಟಿ ಇಂಗು: asafoetida resin
+  ನೀರುಳ್ಳಿ: onion
+
+ambiguous_aliases:
+  kadale:
+    possible_matches: [chana dal, groundnut]
+    reason: "Kannada 'kadale' (ಕಡಲೆ) may refer to Bengal gram/chana OR groundnut/peanut (PEANUT ALLERGEN). Clarify kadale bele vs kadalekayi."
+    reason_kn: "'ಕಡಲೆ' ಎಂದರೆ ಕಡಲೆ ಬೇಳೆಯೋ ಅಥವಾ ಕಡಲೆಕಾಯಿಯೋ (ಶೇಂಗಾ ಅಲರ್ಜನ್) ಎಂಬುದನ್ನು ಸ್ಪಷ್ಟಪಡಿಸಿ."
+  ಕಡಲೆ:
+    possible_matches: [chana dal, groundnut]
+    reason: "Kannada 'ಕಡಲೆ' is ambiguous between Bengal gram (ಕಡಲೆ ಬೇಳೆ) and groundnut/peanut (ಕಡಲೆಕಾಯಿ allergen)."
+    reason_kn: "'ಕಡಲೆ' ಎಂದರೆ ಕಡಲೆ ಬೇಳೆಯೋ ಅಥವಾ ಕಡಲೆಕಾಯಿಯೋ (ಅಲರ್ಜನ್) ಎಂಬುದನ್ನು ದಯವಿಟ್ಟು ಸ್ಪಷ್ಟಪಡಿಸಿ."
+  dal:
+    possible_matches: [chana dal, urad dal, moong dal, toor dal]
+    reason: "Unspecified dal cannot resolve safely for ingredient declaration or nutrition."
+    reason_kn: "ಯಾವ ಬೇಳೆ (ಕಡಲೆ/ಉದ್ದಿನ/ಹೆಸರು/ತೊಗರಿ ಬೇಳೆ) ಎಂಬುದನ್ನು ಸ್ಪಷ್ಟಪಡಿಸಿ."
+  ಬೇಳೆ:
+    possible_matches: [chana dal, urad dal, moong dal, toor dal]
+    reason: "Unspecified 'bele' (ಬೇಳೆ) requires specific legume identification."
+    reason_kn: "ಯಾವ ಬೇಳೆ ಎಂಬುದನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ನಮೂದಿಸಿ."
+  oil:
+    possible_matches: [sunflower oil, groundnut oil, coconut oil, sesame oil, mustard oil]
+    reason: "Unspecified cooking oil may hide peanut (groundnut oil), sesame oil, or mustard oil allergen."
+    reason_kn: "ಯಾವ ಎಣ್ಣೆ (ಕಡಲೆಕಾಯಿ/ಸೂರ್ಯಕಾಂತಿ/ಕೊಬ್ಬರಿ/ಎಳ್ಳೆಣ್ಣೆ) ಎಂಬುದನ್ನು ಸ್ಪಷ್ಟಪಡಿಸಿ."
+  ಎಣ್ಣೆ:
+    possible_matches: [sunflower oil, groundnut oil, coconut oil, sesame oil, mustard oil]
+    reason: "Kannada 'ಎಣ್ಣೆ' (oil) is ambiguous and could hide peanut or sesame allergens."
+    reason_kn: "ಯಾವ ಎಣ್ಣೆ ಬಳಸಲಾಗಿದೆ ಎಂಬುದನ್ನು (ಶೇಂಗಾ/ಸೂರ್ಯಕಾಂತಿ/ಕೊಬ್ಬರಿ) ಸ್ಪಷ್ಟಪಡಿಸಿ."
+  flour:
+    possible_matches: [wheat flour, rice flour, ragi, besan]
+    reason: "Unspecified flour could contain gluten (wheat flour/maida) vs gluten-free rice/ragi/besan."
+    reason_kn: "ಯಾವ ಹಿಟ್ಟು (ಗೋಧಿ/ಅಕ್ಕಿ/ರಾಗಿ/ಕಡಲೆ ಹಿಟ್ಟು) ಎಂಬುದನ್ನು ಸ್ಪಷ್ಟಪಡಿಸಿ."
+  ಹಿಟ್ಟು:
+    possible_matches: [wheat flour, rice flour, ragi, besan]
+    reason: "Kannada 'ಹಿಟ್ಟು' (flour) is ambiguous and cannot rule out wheat gluten."
+    reason_kn: "ಯಾವ ಹಿಟ್ಟು (ಗೋಧಿ ಅಲರ್ಜನ್ ಒಳಗೊಂಡಿದೆಯೇ?) ಎಂಬುದನ್ನು ಸ್ಪಷ್ಟಪಡಿಸಿ."
+  masala:
+    possible_matches: [garam masala]
+    reason: "Generic 'masala' requires exact commercial pack sub-ingredient list."
+    reason_kn: "ಮಸಾಲೆ ಪುಡಿಯ ಪ್ಯಾಕೇಜಿನಲ್ಲಿರುವ ಎಲ್ಲಾ ಉಪ-ಪದಾರ್ಥಗಳನ್ನು ಪರಿಶೀಲಿಸಿ."
+  ಮಸಾಲೆ:
+    possible_matches: [garam masala]
+    reason: "Generic 'ಮಸಾಲೆ' requires exact sub-ingredient declaration."
+    reason_kn: "ಮಸಾಲೆಯ ಪೂರ್ಣ ಪದಾರ್ಥ ಪಟ್ಟಿಯನ್ನು ನಮೂದಿಸಿ."
+
 ingredients:
   gum arabic:
     allergens: []
+    note: Food additive (INS 414 / E414 stabilizer & thickener, commonly in compounded asafoetida); verify permitted limits if filing proprietary food.
+  sodium metabisulphite:
+    allergens: [sulphites]
+    note: Preservative (INS 223 / E223); sulphites >= 10 mg/kg require allergen declaration under FSSAI Labelling & Display Regs.
+  sulphites:
+    allergens: [sulphites]
+    note: Mandatory allergen declaration category (>= 10 mg/kg) under FSSAI Labelling and Display Regulations, 2020.
 
   asafoetida resin:
     allergens: []
@@ -38,7 +307,44 @@ ingredients:
     allergens: [mustard]
   hing:
     allergens: [wheat/gluten]
-    note: Some compounded hing contains wheat flour; verify the purchased brand's sub-ingredients.
+    name_kn: ಇಂಗು (ಸಂಯುಕ್ತ)
+    compound_sub_ingredients: [asafoetida resin, wheat flour, gum arabic]
+    contains_additives: ["INS 414"]
+    declaration_wording_en: "Contains Wheat"
+    note: Compounded hing commonly contains wheat flour and INS 414 (gum arabic); verify purchased packet's exact composition.
+  horse gram:
+    allergens: []
+    name_kn: ಹುರುಳಿ ಕಾಳು
+    note: Karnataka staple legume (Macrotyloma uniflorum); verify cross-contact on shared mills.
+  kokum:
+    allergens: []
+    name_kn: ಪುನರ್ಪುಳಿ
+  coriander leaves:
+    allergens: []
+    name_kn: ಕೊತ್ತಂಬರಿ ಸೊಪ್ಪು
+  mint leaves:
+    allergens: []
+    name_kn: ಪುದೀನ
+  onion:
+    allergens: []
+    name_kn: ಈರುಳ್ಳಿ
+  lemon:
+    allergens: []
+    name_kn: ನಿಂಬೆಹಣ್ಣು
+  nutmeg:
+    allergens: []
+    name_kn: ಜಾಯಿಕಾಯಿ
+  mace:
+    allergens: []
+    name_kn: ಜಾವಿತ್ರಿ
+  tomato:
+    allergens: []
+    name_kn: ಟೊಮೆಟೊ
+  mango pickle spice mix:
+    allergens: [mustard]
+    name_kn: ಉಪ್ಪಿನಕಾಯಿ ಮಸಾಲೆ
+    compound_sub_ingredients: [dried red chilli, mustard, fenugreek, turmeric, salt, hing]
+    cross_contact_risk: Compounded spice mix may introduce wheat/gluten (from hing) and mustard.
   urad dal:
     allergens: []
     note: No mapped priority allergen in this ingredient itself; check bought-pack and cross-contact information.
@@ -77,6 +383,190 @@ ingredients:
     allergens: []
   dry coconut:
     allergens: []
+    name_kn: ಕೊಬ್ಬರಿ
+  besan:
+    allergens: []
+    name_kn: ಕಡಲೆ ಹಿಟ್ಟು
+    cross_contact_risk: Check mill for wheat/gluten cross-contact if milled on shared equipment.
+    verification_status: source_reviewed_expert_review_required
+  maida:
+    allergens: [wheat/gluten]
+    name_kn: ಮೈದಾ
+    declaration_wording_en: "Contains Wheat"
+  semolina:
+    allergens: [wheat/gluten]
+    name_kn: ರವೆ
+    declaration_wording_en: "Contains Wheat"
+  barley:
+    allergens: [wheat/gluten]
+    name_kn: ಬಾರ್ಲಿ
+    declaration_wording_en: "Contains Barley (Gluten)"
+  rye:
+    allergens: [wheat/gluten]
+    name_kn: ರೈ
+    declaration_wording_en: "Contains Rye (Gluten)"
+  oats:
+    allergens: [wheat/gluten]
+    name_kn: ಓಟ್ಸ್
+    cross_contact_risk: Gluten-containing cereal or common wheat cross-contact unless certified gluten-free.
+    declaration_wording_en: "Contains Oats"
+    verification_status: needs_review
+  prawn:
+    allergens: [crustaceans]
+    name_kn: ಸಿಗಡಿ
+    declaration_wording_en: "Contains Crustacen"
+    note: FSSAI Reg 5(14) prescribes declaration wording for crustaceans.
+  crab:
+    allergens: [crustaceans]
+    name_kn: ಏಡಿ
+    declaration_wording_en: "Contains Crustacen"
+  egg:
+    allergens: [eggs]
+    name_kn: ಮೊಟ್ಟೆ
+    declaration_wording_en: "Contains Egg"
+  egg powder:
+    allergens: [eggs]
+    name_kn: ಮೊಟ್ಟೆ ಪುಡಿ
+    declaration_wording_en: "Contains Egg"
+  fish:
+    allergens: [fish]
+    name_kn: ಮೀನು
+    declaration_wording_en: "Contains Fish"
+  fish sauce:
+    allergens: [fish]
+    name_kn: ಫಿಶ್ ಸಾಸ್
+    declaration_wording_en: "Contains Fish"
+  milk:
+    allergens: [milk]
+    name_kn: ಹಾಲು
+    declaration_wording_en: "Contains Milk"
+  curd:
+    allergens: [milk]
+    name_kn: ಮೊಸರು
+    declaration_wording_en: "Contains Milk"
+  butter:
+    allergens: [milk]
+    name_kn: ಬೆಣ್ಣೆ
+    declaration_wording_en: "Contains Milk"
+  paneer:
+    allergens: [milk]
+    name_kn: ಪನೀರ್
+    declaration_wording_en: "Contains Milk"
+  pistachio:
+    allergens: [tree nuts]
+    name_kn: ಪಿಸ್ತಾ
+    declaration_wording_en: "Contains Nut"
+  walnut:
+    allergens: [tree nuts]
+    name_kn: ಅಕ್ರೋಟ್
+    declaration_wording_en: "Contains Nut"
+  hazelnut:
+    allergens: [tree nuts]
+    name_kn: ಹೇಜಲ್‌ನಟ್
+    declaration_wording_en: "Contains Nut"
+  soy lecithin:
+    allergens: [soy]
+    name_kn: ಸೋಯಾ ಲೆಸಿಥಿನ್
+    contains_additives: ["INS 322"]
+    declaration_wording_en: "Contains Soy"
+    note: Additive INS 322 derived from soybean carries soy allergen requirement; verify source (soy vs sunflower).
+  soy sauce:
+    allergens: [soy, wheat/gluten]
+    name_kn: ಸೋಯಾ ಸಾಸ್
+    compound_sub_ingredients: [soybean, wheat flour, salt]
+    declaration_wording_en: "Contains Soy, Wheat"
+    note: Fermented soy sauce typically uses both soy and wheat; verify commercial bottle label.
+  sorghum:
+    allergens: []
+    name_kn: ಜೋಳ
+  pearl millet:
+    allergens: []
+    name_kn: ಸಜ್ಜೆ
+  beaten rice:
+    allergens: []
+    name_kn: ಅವಲಕ್ಕಿ
+  puffed rice:
+    allergens: []
+    name_kn: ಮಂಡಕ್ಕಿ / ಕಡಲೆಪುರಿ
+  niger seed:
+    allergens: []
+    name_kn: ಗುರೆಳ್ಳು / ಹುಚ್ಚೆಳ್ಳು
+    note: Botanical Guizotia abyssinica; distinct from sesame (Ellu). Verify supplier purity.
+  flax seed:
+    allergens: []
+    name_kn: ಅಗಸೆ
+  poppy seed:
+    allergens: []
+    name_kn: ಗಸಗಸೆ
+  green chilli:
+    allergens: []
+    name_kn: ಹಸಿ ಮೆಣಸಿನಕಾಯಿ
+  ginger:
+    allergens: []
+    name_kn: ಶುಂಠಿ
+  dry ginger:
+    allergens: []
+    name_kn: ಒಣ ಶುಂಠಿ
+  cardamom:
+    allergens: []
+    name_kn: ಏಲಕ್ಕಿ
+  clove:
+    allergens: []
+    name_kn: ಲವಂಗ
+  cinnamon:
+    allergens: []
+    name_kn: ಚಕ್ಕೆ
+  fennel seed:
+    allergens: []
+    name_kn: ಸೋಂಪು
+  ajwain:
+    allergens: []
+    name_kn: ಓಂ ಕಾಳು
+  coconut oil:
+    allergens: []
+    name_kn: ಕೊಬ್ಬರಿ ಎಣ್ಣೆ
+  sesame oil:
+    allergens: [sesame]
+    name_kn: ಎಳ್ಳೆಣ್ಣೆ
+    note: Derived from sesame seeds; check Reg 5(14) exemption vs unrefined cold-pressed sesame oil declaration.
+    verification_status: needs_review
+  mustard oil:
+    allergens: [mustard]
+    name_kn: ಸಾಸಿವೆ ಎಣ್ಣೆ
+    verification_status: needs_review
+  honey:
+    allergens: []
+    name_kn: ಜೇನುತುಪ್ಪ
+  sodium benzoate:
+    allergens: []
+    contains_additives: ["INS 211"]
+    note: Chemical preservative (INS 211); permitted only in specified food categories up to Appendix A limit.
+  potassium sorbate:
+    allergens: []
+    contains_additives: ["INS 202"]
+    note: Chemical preservative (INS 202); verify Appendix A limit by food category.
+  citric acid:
+    allergens: []
+    contains_additives: ["INS 330"]
+    note: Acidity regulator (INS 330).
+  sodium bicarbonate:
+    allergens: []
+    name_kn: ಅಡುಗೆ ಸೋಡಾ
+    contains_additives: ["INS 500(ii)"]
+    note: Raising/acidity regulator (INS 500).
+  garam masala:
+    allergens: []
+    name_kn: ಗರಂ ಮಸಾಲಾ
+    compound_sub_ingredients: [coriander seed, cumin, black pepper, cinnamon, clove, cardamom]
+    cross_contact_risk: Commercial spice blends may carry undisclosed mustard/nutmeg/carrier traces; verify purchased packet.
+    verification_status: needs_review
+  baking powder:
+    allergens: []
+    name_kn: ಬೇಕಿಂಗ್ ಪೌಡರ್
+    compound_sub_ingredients: [sodium bicarbonate, rice flour]
+    contains_additives: ["INS 500(ii)"]
+    cross_contact_risk: Commercial baking powder may use wheat starch instead of corn/rice starch; verify packet sub-ingredients.
+    verification_status: needs_review
   rice flour:
     allergens: []
   wheat flour:
@@ -99,52 +589,13 @@ ingredients:
     allergens: [milk]
   cashew:
     allergens: [tree nuts]
+    name_kn: ಗೋಡಂಬಿ
+    declaration_wording_en: "Contains Nut"
   almond:
     allergens: [tree nuts]
+    name_kn: ಬಾದಾಮಿ
+    declaration_wording_en: "Contains Nut"
   soy:
     allergens: [soy]
-
-  roasted gram:
-    allergens: []
-  moong dal:
-    allergens: []
-  toor dal:
-    allergens: []
-  sunflower oil:
-    allergens: []
-  groundnut oil:
-    allergens: [peanut]
-  rice flour:
-    allergens: []
-  ragi:
-    allergens: []
-  red chilli:
-    allergens: []
-  dried red chilli:
-    allergens: []
-  coriander seed:
-    allergens: []
-  cumin:
-    allergens: []
-  fenugreek:
-    allergens: []
-  turmeric:
-    allergens: []
-  black pepper:
-    allergens: []
-  curry leaves:
-    allergens: []
-  garlic:
-    allergens: []
-  tamarind:
-    allergens: []
-  salt:
-    allergens: []
-  jaggery:
-    allergens: []
-  sugar:
-    allergens: []
-  coconut:
-    allergens: []
-  dry coconut:
-    allergens: []
+    name_kn: ಸೋಯಾ
+    declaration_wording_en: "Contains Soy"

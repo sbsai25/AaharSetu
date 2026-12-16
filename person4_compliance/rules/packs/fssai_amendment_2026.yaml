@@ -1,29 +1,124 @@
 pack_id: fssai_amendments_2026
-version: "source-reviewed-2026-12-13"
-source_title: "FSSAI Labelling and Display amendment notifications supplied by the project team"
+version: "2.1-versioned-2026-12-15"
+source_title: "FSSAI Labelling and Display Gazette Amendments (2021-2026)"
 source_url: "https://www.fssai.gov.in/food-law/regulations/amendments/labelling-display"
-source_note: "The six supplied Gazette PDFs were inspected and summarized in docs/fssai_amendment_source_review.md. Notices are informational. Product-specific applicability is not inferred by this prototype. Expert review and consolidated-text reconciliation remain required."
+source_note: "Tracks published_date separately from effective_from and product applicability. Future rules are surfaced as informational notices only and never applied before commencement."
+last_reviewed_date: "2026-12-15"
+
 rules:
+  - id: FSSAI_2021_OIL_SWEETENER_NOTICE
+    rule_version: "2021.1"
+    category: amendment_notice
+    check: product_conditional_notice
+    applies_to_product_types: ["multi_source_edible_oil", "vanaspati", "sorbitol_sweetened_food"]
+    requirement: "Print mandatory sorbitol/polyol laxative warning (>=10%) and multi-source edible oil / rice-bran vanaspati front-of-pack declarations where applicable."
+    requirement_kn: "ಸೋರ್ಬಿಟಾಲ್ (>=10%) ಅಥವಾ ಮಿಶ್ರ ಖಾದ್ಯ ತೈಲ ಉತ್ಪನ್ನಗಳಿಗೆ ಮಾತ್ರ ಅನ್ವಯಿಸುವ ಮುಂಭಾಗದ ಎಚ್ಚರಿಕೆಗಳನ್ನು ಮುದ್ರಿಸಿ."
+    applicability: "Only foods containing >=10% polyols/sorbitol or multi-source edible oil / vanaspati."
+    exemptions: "Not applicable to ordinary chutney pudi or dry spice blends."
+    source_regulation: "FSS (Labelling and Display) Amendment Regulations, 2021"
+    clause: "Gazette Notification dated 10 Sep 2021"
+    published_date: "2021-09-16"
+    effective_from: "2021-11-17"
+    amendment_reference: "Gazette_Notification_Oil_Sweetner_16_09_2021.pdf"
+    verification_status: source_reviewed_expert_review_required
+    review_status: source_reviewed_expert_review_required
+    last_reviewed_date: "2026-12-15"
+    severity: info
+    message_en: "Oil/Sweetener amendment (eff. 17 Nov 2021) applies to polyol >=10% or multi-source edible oil products."
+    message_kn: "ಸಿಹಿಕಾರಕ/ಮಿಶ್ರ ತೈಲ ತಿದ್ದುಪಡಿ (17 ನವೆಂಬರ್ 2021 ರಿಂದ ಜಾರಿ) ಅನ್ವಯವಾಗುವ ಉತ್ಪನ್ನಗಳಿಗೆ ಮಾತ್ರ."
+    citation: "FSS (Labelling and Display) Amendment 2021 (Gazette 16 Sep 2021)"
+    suggested_fix: "Check polyol percentage and edible-oil blend declarations when applicable."
+
+  - id: FSSAI_2022_BREAD_PANMASALA_NOTICE
+    rule_version: "2022.2"
+    category: amendment_notice
+    check: product_conditional_notice
+    applies_to_product_types: ["bread", "pan_masala"]
+    requirement: "Enforce bread specialty-ingredient naming criteria and pan masala prescribed health warning."
+    requirement_kn: "ಬ್ರೆಡ್ ವಿಶೇಷ ಪದಾರ್ಥ ಶೇಕಡಾವಾರು ನಿಯಮ ಮತ್ತು ಪಾನ್ ಮಸಾಲಾ ಎಚ್ಚರಿಕೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ."
+    applicability: "Bread and pan masala products only."
+    exemptions: "Not applicable to chutney pudi, spices, or traditional sweets."
+    source_regulation: "FSS (Labelling and Display) Amendment Regulations, 2022"
+    clause: "Gazette Notification dated 11 Oct 2022"
+    published_date: "2022-10-14"
+    effective_from: "2023-05-01"
+    amendment_reference: "Gazette_Notification_Labelling_14_10_2022.pdf"
+    verification_status: source_reviewed_expert_review_required
+    review_status: source_reviewed_expert_review_required
+    last_reviewed_date: "2026-12-15"
+    severity: info
+    message_en: "Bread & Pan Masala Labelling Amendment (eff. 1 May 2023) applies to bread nomenclature and pan masala packs."
+    message_kn: "ಬ್ರೆಡ್ ನಾಮಕರಣ ಮತ್ತು ಪಾನ್ ಮಸಾಲಾ ನಿಯಮಗಳು (1 ಮೇ 2023 ರಿಂದ ಜಾರಿ) ಸಂಬಂಧಿತ ಉತ್ಪನ್ನಗಳಿಗೆ ಮಾತ್ರ."
+    citation: "FSS (Labelling and Display) Second Amendment 2022 (Gazette 14 Oct 2022)"
+    suggested_fix: "Confirm specialty ingredient percentage when naming speciality breads."
+
+  - id: FSSAI_2025_COFFEE_CHICORY_NOTICE
+    rule_version: "2025.1"
+    category: amendment_notice
+    check: product_conditional_notice
+    applies_to_product_types: ["coffee_chicory_mixture"]
+    requirement: "Replace Schedule II para 2.2 front-of-pack coffee/chicory percentage declaration on regular and instant coffee-chicory blends."
+    requirement_kn: "ಕಾಫಿ-ಚಿಕೋರಿ ಮಿಶ್ರಣ ಪ್ಯಾಕ್‌ಗಳಲ್ಲಿ ಕಾಫಿ ಮತ್ತು ಚಿಕೋರಿ ಶೇಕಡಾವಾರು ಘೋಷಣೆಯನ್ನು ಮುದ್ರಿಸಿ."
+    applicability: "Coffee-chicory mixtures only (in force from 1 July 2026)."
+    exemptions: "Not applicable to non-coffee foods."
+    source_regulation: "FSS (Labelling and Display) Amendment Regulations, 2025"
+    clause: "Gazette Notification dated 8 Aug 2025, Schedule II para 2.2"
+    published_date: "2025-08-08"
+    effective_from: "2026-07-01"
+    amendment_reference: "coffee chicory_gazette.pdf"
+    verification_status: source_reviewed_expert_review_required
+    review_status: source_reviewed_expert_review_required
+    last_reviewed_date: "2026-12-15"
+    severity: info
+    message_en: "Coffee-Chicory Mixture Amendment (eff. 1 July 2026): verify updated Schedule II front-of-pack coffee/chicory percentage wording."
+    upcoming_message_en: "Upcoming from 1 July 2026: updated Schedule II front-of-pack declarations for coffee-chicory mixtures."
+    message_kn: "ಕಾಫಿ-ಚಿಕೋರಿ ಮಿಶ್ರಣ ಶೇಕಡಾವಾರು ಘೋಷಣೆ ನಿಯಮವು 1 ಜುಲೈ 2026 ರಿಂದ ಜಾರಿಯಾಗಿದೆ."
+    citation: "FSS (Labelling and Display) Amendment 2025 (Gazette 8 Aug 2025)"
+    suggested_fix: "Update Schedule II para 2.2 percentage declaration on coffee-chicory blends manufactured on/after 1 July 2026."
+
   - id: FSSAI_2027_CHANGE_NOTICE
+    rule_version: "2026.1"
+    category: amendment_notice
     check: notice
-    applicability: "Multiple provisions; assess product category, package size, retail/non-retail status, fortified status and ingredient/additive composition."
+    requirement: "Prepare for revised nutrition exemptions, <=100 cm2 small-package logo treatment, non-retail container disclosures, and fortified/sweetener Schedule I/II updates effective 1 July 2027."
+    requirement_kn: "ಜುಲೈ 1, 2027 ರಿಂದ ಜಾರಿಗೆ ಬರುವ ಪೌಷ್ಟಿಕಾಂಶ ವಿನಾಯಿತಿಗಳು, <=100 cm2 ಸಣ್ಣ ಪ್ಯಾಕ್ ಲೋಗೋ ಮತ್ತು ಚಿಲ್ಲರೆ-ಅಲ್ಲದ ಪ್ಯಾಕ್ ನಿಯಮಗಳಿಗೆ ಸಿದ್ಧರಾಗಿ."
+    applicability: "Multiple provisions; assess product category, package size (<=100 cm2), retail/non-retail status, fortified status and ingredient/additive composition."
+    exemptions: "Published on 24 Mar 2026 but MUST NOT be enforced before 1 July 2027 commencement date."
+    source_regulation: "FSS (Labelling and Display) First Amendment Regulations, 2026"
+    clause: "Gazette Notification dated 24 March 2026 (NRC), Clause 1(2)"
+    published_date: "2026-03-24"
     effective_from: "2027-07-01"
+    amendment_reference: "Notification dt 24_03_2026_NRC.pdf"
+    verification_status: source_reviewed_expert_review_required
+    review_status: source_reviewed_expert_review_required
+    last_reviewed_date: "2026-12-15"
     severity: info
     message_en: "The FSSAI Labelling and Display First Amendment Regulations, 2026 are effective from 1 July 2027. Review nutrition exemptions, small-package logo treatment, non-retail package information and applicable Schedule I/II declarations for this product."
-    upcoming_message_en: "Upcoming from 1 July 2027: FSSAI Labelling and Display First Amendment Regulations, 2026. Confirm whether the revised nutrition exemptions, package-logo provision, non-retail rules or Schedule I/II changes apply to this product."
+    upcoming_message_en: "Upcoming from 1 July 2027 (published 24 Mar 2026): FSSAI Labelling and Display First Amendment Regulations, 2026. Do not enforce early; prepare small-pack/non-retail & nutrition exemption updates."
     message_kn: "2027 ಜುಲೈ 1ರಿಂದ ಜಾರಿಗೆ ಬರುವ FSSAI ತಿದ್ದುಪಡಿಗಳಲ್ಲಿ ಪೌಷ್ಟಿಕಾಂಶ ವಿನಾಯಿತಿಗಳು, ಸಣ್ಣ ಪ್ಯಾಕೇಜಿನ ಲೋಗೋ ನಿಯಮಗಳು ಮತ್ತು ಚಿಲ್ಲರೆ-ಅಲ್ಲದ ಪ್ಯಾಕೇಜಿನ ನಿಯಮಗಳು ಅನ್ವಯಿಸುತ್ತವೆಯೇ ಪರಿಶೀಲಿಸಿ."
     citation: "Food Safety and Standards (Labelling and Display) First Amendment Regulations, 2026; Gazette notification dated 24 March 2026; supplied file: Notification dt 24_03_2026_NRC.pdf; commencement clause 1(2)."
-    review_status: source_reviewed_expert_review_required
     suggested_fix: "Before 1 July 2027, have a qualified reviewer determine product applicability and update structured product fields, rules and tests. Do not apply this notice as a blanket label requirement."
 
   - id: FSSAI_2028_MILK_LOGO_NOTICE
-    check: notice
+    rule_version: "2026.2"
+    category: amendment_notice
+    check: product_conditional_notice
+    applies_to_product_types: ["milk", "milk_product", "dairy"]
+    requirement: "Apply the prescribed Schedule I Milk Logo artwork with PDP-area minimum sizing on applicable milk & composite milk products from 1 July 2028."
+    requirement_kn: "ಜುಲೈ 1, 2028 ರಿಂದ ಹಾಲು ಮತ್ತು ಹಾಲಿನ ಉತ್ಪನ್ನಗಳಿಗೆ ನಿಗದಿತ ಲೋಗೋವನ್ನು ಅನ್ವಯಿಸಿ."
     applicability: "Milk and milk products, including composite milk products as defined by the cited Food Products Standards and Food Additives Regulations."
+    exemptions: "Does NOT apply to non-dairy foods such as ordinary spice/chutney pudi, and is NOT yet in force until 1 July 2028."
+    source_regulation: "FSS (Labelling and Display) Second Amendment Regulations, 2026"
+    clause: "Gazette Notification dated 6 November 2026, Clause 1(2) & Schedule I para (3)"
+    published_date: "2026-11-06"
     effective_from: "2028-07-01"
+    amendment_reference: "FSS(Labelling and Display) - Milk logo.pdf"
+    verification_status: source_reviewed_expert_review_required
+    review_status: source_reviewed_expert_review_required
+    last_reviewed_date: "2026-12-15"
     severity: info
     message_en: "From 1 July 2028, the specified Schedule I logo is required on applicable milk and milk products, including composite milk products. This is not a general requirement for all foods."
-    upcoming_message_en: "Upcoming from 1 July 2028: applicable milk and milk products, including composite milk products, must carry the prescribed Schedule I logo at the specified minimum size for the principal display panel area."
+    upcoming_message_en: "Upcoming from 1 July 2028 (published 6 Nov 2026): applicable milk and milk products, including composite milk products, must carry the prescribed Schedule I logo at the specified minimum size for the principal display panel area."
     message_kn: "2028 ಜುಲೈ 1ರಿಂದ ಹಾಲು ಮತ್ತು ಹಾಲಿನ ಉತ್ಪನ್ನಗಳಿಗೆ ಅನ್ವಯಿಸುವ ನಿಗದಿತ ಲೋಗೋ ನಿಯಮವನ್ನು ಪರಿಶೀಲಿಸಿ. ಇದು ಎಲ್ಲಾ ಆಹಾರಗಳಿಗೆ ಅನ್ವಯಿಸುವುದಿಲ್ಲ."
     citation: "Food Safety and Standards (Labelling and Display) Second Amendment Regulations, 2026; Gazette notification dated 6 November 2026; supplied file: FSS(Labelling and Display) - Milk logo.pdf; commencement clause 1(2) and Schedule I paragraph (3)."
-    review_status: source_reviewed_expert_review_required
     suggested_fix: "If the product is an applicable milk product, implement the prescribed logo artwork and verify its dimensions against the principal display panel area before 1 July 2028."

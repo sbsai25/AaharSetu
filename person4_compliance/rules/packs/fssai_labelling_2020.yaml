@@ -1,124 +1,313 @@
 pack_id: fssai_labelling_2020
-version: "prototype-2026-12-13"
+version: "2.0-traceable-2026-12-15"
 source_title: "Food Safety and Standards (Labelling and Display) Regulations, 2020"
 source_url: "https://www.fssai.gov.in/docs/food-law/regulations/Comp_Labelling%20Display_Version%20VIII_09_09_2025.pdf"
-source_note: "Base regulations/compendium. FSSAI lists later amendments, including 2026 amendments; this pack is not a consolidated legal opinion. Applicability and current text require expert review."
+source_note: "Base regulations/compendium. Later amendments (2021-2026) apply subject to commencement date and product applicability; requires consolidated expert review."
+last_reviewed_date: "2026-12-15"
+
 rules:
   - id: LABEL_PRODUCT_NAME
+    category: labelling
     check: required
     field: product_name
     severity: block
+    requirement: "Display the true nature/common name of the food prominently on the front of pack."
+    requirement_kn: "ಆಹಾರದ ನಿಜವಾದ ಅಥವಾ ಸಾಮಾನ್ಯ ಹೆಸರನ್ನು ಪ್ಯಾಕೇಜಿನ ಮುಂಭಾಗದಲ್ಲಿ ಸ್ಪಷ್ಟವಾಗಿ ಮುದ್ರಿಸಿ."
+    applicability: "All pre-packaged foods except exempted single-ingredient bulk/unpacked articles."
+    exemptions: "Standardised food names must use the official prescribed nomenclature under FSSR."
+    source_regulation: "FSS (Labelling and Display) Regulations, 2020"
+    clause: "Regulation 5(1)"
     effective_from: "2022-07-01"
+    amendment_reference: "Original Reg 2020 (read with Bread Gazette 11 Oct 2022 where applicable)"
+    verification_status: source_located_expert_review_required
+    review_status: source_located_expert_review_required
+    last_reviewed_date: "2026-12-15"
     message_en: "The true/common name of the food is missing."
     message_kn: "ಆಹಾರದ ನಿಜವಾದ ಅಥವಾ ಸಾಮಾನ್ಯ ಹೆಸರು ಅಗತ್ಯವಾಗಿದೆ."
     citation: "FSSAI Labelling and Display Regulations, 2020, Regulation 5(1)"
-    review_status: source_located_expert_review_required
     suggested_fix: "Enter the true nature/common name of the food."
+
   - id: LABEL_INGREDIENTS
+    category: ingredients
     check: required
     field: ingredients_desc_order
     severity: block
+    requirement: "List all ingredients (including compounded ingredients and functioning additives) used in manufacture."
+    requirement_kn: "ತಯಾರಿಕೆಯಲ್ಲಿ ಬಳಸಿದ ಎಲ್ಲಾ ಪದಾರ್ಥಗಳನ್ನು (ಸಂಯುಕ್ತ ಪದಾರ್ಥಗಳು ಮತ್ತು ಆಹಾರ ಸಂಯೋಜಕಗಳನ್ನು ಸೇರಿ) ಪಟ್ಟಿ ಮಾಡಿ."
+    applicability: "Pre-packaged foods with two or more ingredients."
+    exemptions: "Single-ingredient foods whose name is identical to the ingredient, and exempted small packs under Schedule I / Regulation 5."
+    source_regulation: "FSS (Labelling and Display) Regulations, 2020"
+    clause: "Regulation 5(2)"
     effective_from: "2022-07-01"
+    amendment_reference: "Original Reg 2020"
+    verification_status: source_located_expert_review_required
+    review_status: source_located_expert_review_required
+    last_reviewed_date: "2026-12-15"
     message_en: "The ingredient declaration is missing."
     message_kn: "ಪದಾರ್ಥಗಳ ಪಟ್ಟಿ ಅಗತ್ಯವಾಗಿದೆ."
     citation: "FSSAI Labelling and Display Regulations, 2020, Regulation 5(2)"
-    review_status: source_located_expert_review_required
     suggested_fix: "Declare ingredients by descending composition by weight/volume, subject to applicable exemptions."
+
   - id: LABEL_INGREDIENT_ORDER
+    category: ingredients
     check: ingredients_desc_order
     severity: block
+    requirement: "Order ingredients in descending order of weight or volume at time of manufacture; disclose sub-ingredients of compound ingredients in brackets unless compound ingredient < 5% (never omit allergens or functional additives)."
+    requirement_kn: "ತಯಾರಿಕೆಯ ಸಮಯದ ತೂಕ/ಪ್ರಮಾಣದ ಇಳಿಮುಖ ಕ್ರಮದಲ್ಲಿ ಪದಾರ್ಥಗಳನ್ನು ಪಟ್ಟಿ ಮಾಡಿ; 5% ಕ್ಕಿಂತ ಕಡಿಮೆ ಇದ್ದರೂ ಅಲರ್ಜನ್ ಮತ್ತು ತಾಂತ್ರಿಕ ಸಂಯೋಜಕಗಳನ್ನು ಮರೆಮಾಚಬಾರದು."
+    applicability: "All pre-packaged multi-ingredient foods."
+    exemptions: "Compound ingredients < 5% by weight need not expand non-additive/non-allergen sub-ingredients; added water < 5% exemptions per Reg 5(2)(b)."
+    source_regulation: "FSS (Labelling and Display) Regulations, 2020"
+    clause: "Regulation 5(2)(b)"
     effective_from: "2022-07-01"
+    amendment_reference: "Original Reg 2020"
+    verification_status: source_located_expert_review_required
+    review_status: source_located_expert_review_required
+    last_reviewed_date: "2026-12-15"
     message_en: "Ingredients are not in descending order by weight."
     message_kn: "ಪದಾರ್ಥಗಳನ್ನು ತೂಕದ ಇಳಿಮುಖ ಕ್ರಮದಲ್ಲಿ ಪಟ್ಟಿ ಮಾಡಿ."
     citation: "FSSAI Labelling and Display Regulations, 2020, Regulation 5(2)(b)"
-    review_status: source_located_expert_review_required
     suggested_fix: "Sort by quantity used at manufacture and verify compound-ingredient rules/exemptions."
+
   - id: LABEL_FSSAI_NUMBER
+    category: licensing_mark
     check: required
     field: fssai_no
     severity: block
+    requirement: "Display the FSSAI logo alongside the verified 14-digit FSSAI Registration or License number of the brand owner / manufacturer."
+    requirement_kn: "ಬ್ರ್ಯಾಂಡ್ ಮಾಲೀಕ / ತಯಾರಕರ ಅಧಿಕೃತ 14-ಅಂಕಿಯ FSSAI ಸಂಖ್ಯೆ ಮತ್ತು ಲೋಗೋವನ್ನು ಮುದ್ರಿಸಿ."
+    applicability: "All licensed or registered pre-packaged food products."
+    exemptions: "None for commercially packaged foods sold in India."
+    source_regulation: "FSS (Labelling and Display) Regulations, 2020"
+    clause: "Regulation 5(7)"
     effective_from: "2022-07-01"
+    amendment_reference: "Original Reg 2020"
+    verification_status: source_located_expert_review_required
+    review_status: source_located_expert_review_required
+    last_reviewed_date: "2026-12-15"
     message_en: "FSSAI logo/licence or registration number is missing."
     message_kn: "FSSAI ಲೋಗೋ/ಪರವಾನಗಿ ಅಥವಾ ನೋಂದಣಿ ಸಂಖ್ಯೆ ಅಗತ್ಯವಾಗಿದೆ."
     citation: "FSSAI Labelling and Display Regulations, 2020, Regulation 5(7)"
-    review_status: source_located_expert_review_required
     suggested_fix: "Enter the correct verified FSSAI number(s) for the brand owner and relevant manufacturer/packer."
+
   - id: LABEL_NET_QUANTITY
+    category: quantity_metrology
     check: positive_quantity_with_unit
     severity: block
+    requirement: "Declare net quantity by weight/volume/number in standard SI units (g, kg, ml, l)."
+    requirement_kn: "ಪ್ರಮಾಣಿತ SI ಘಟಕಗಳಲ್ಲಿ (g, kg, ml, l) ನಿವ್ವಳ ಪ್ರಮಾಣವನ್ನು ನಮೂದಿಸಿ."
+    applicability: "All pre-packaged commodities."
+    exemptions: "Verify Legal Metrology Rule 26(a) small-pack <= 10g/10ml rules (does not override FSSAI safety rules)."
+    source_regulation: "FSS (Labelling and Display) Regulations, 2020 & Legal Metrology Rules, 2011"
+    clause: "Regulation 5(8)"
     effective_from: "2022-07-01"
+    amendment_reference: "Original Reg 2020"
+    verification_status: source_located_expert_review_required
+    review_status: source_located_expert_review_required
+    last_reviewed_date: "2026-12-15"
     message_en: "Net quantity is missing, non-positive or has an unsupported unit."
     message_kn: "ನಿವ್ವಳ ಪ್ರಮಾಣ ಅಥವಾ ಅದರ ಅಳತೆಯ ಘಟಕ ಸರಿಯಾಗಿಲ್ಲ."
     citation: "FSSAI Labelling and Display Regulations, 2020, Regulation 5(8); Legal Metrology rules apply"
-    review_status: source_located_expert_review_required
     suggested_fix: "Enter the declared net quantity using the applicable standard unit."
+
   - id: LABEL_BATCH
+    category: traceability
     check: required
     field: batch_no
     severity: block
+    requirement: "Print a unique Batch Number, Code Number, or Lot Number enabling product traceability and recalls."
+    requirement_kn: "ಉತ್ಪನ್ನ ಪತ್ತೆಹಚ್ಚುವಿಕೆ ಮತ್ತು ವಾಪಸಾತಿಗಾಗಿ ವಿಶಿಷ್ಟ ಬ್ಯಾಚ್ ಅಥವಾ ಲಾಟ್ ಸಂಖ್ಯೆಯನ್ನು ಮುದ್ರಿಸಿ."
+    applicability: "All pre-packaged foods."
+    exemptions: "Check small-pack exemptions <= 100 sq cm where batch identification still applies via multi-unit outer pack."
+    source_regulation: "FSS (Labelling and Display) Regulations, 2020"
+    clause: "Regulation 5(9)"
     effective_from: "2022-07-01"
+    amendment_reference: "Original Reg 2020"
+    verification_status: source_located_expert_review_required
+    review_status: source_located_expert_review_required
+    last_reviewed_date: "2026-12-15"
     message_en: "Batch/lot identification is missing."
     message_kn: "ಬ್ಯಾಚ್/ಲಾಟ್ ಗುರುತು ಸಂಖ್ಯೆ ಅಗತ್ಯವಾಗಿದೆ."
     citation: "FSSAI Labelling and Display Regulations, 2020, Regulation 5(9)"
-    review_status: source_located_expert_review_required
     suggested_fix: "Use the unique system-assigned batch/lot identifier."
+
   - id: LABEL_MANUFACTURE_DATE
+    category: shelf_life_traceability
     check: date_required
     field: mfg_date
     severity: block
+    requirement: "Declare Date of Manufacture or Packaging (verify DD/MM/YY allowance for shelf life > 3 months under 2022 amendment)."
+    requirement_kn: "ತಯಾರಿಸಿದ ಅಥವಾ ಪ್ಯಾಕ್ ಮಾಡಿದ ದಿನಾಂಕವನ್ನು ನಮೂದಿಸಿ (3 ತಿಂಗಳಿಗಿಂತ ಹೆಚ್ಚಿನ ಶೆಲ್ಫ್ ಲೈಫ್‌ಗೆ DD/MM/YY ಅನುಮತಿ ಪರಿಶೀಲಿಸಿ)."
+    applicability: "All pre-packaged foods (except wine/aged spirits & vinegar exempt under Reg 5(10))."
+    exemptions: "DD/MM/YY format option for shelf life > 3 months per Gazette Notification dated 9 Sep 2022; needs consolidated check."
+    source_regulation: "FSS (Labelling and Display) Regulations, 2020"
+    clause: "Regulation 5(10)"
     effective_from: "2022-07-01"
+    amendment_reference: "Gazette Notification dated 9 Sep 2022"
+    verification_status: source_reviewed_expert_review_required
+    review_status: source_located_expert_review_required
+    last_reviewed_date: "2026-12-15"
     message_en: "Date of manufacture or packaging is missing."
     message_kn: "ತಯಾರಿಸಿದ ಅಥವಾ ಪ್ಯಾಕ್ ಮಾಡಿದ ದಿನಾಂಕ ಅಗತ್ಯವಾಗಿದೆ."
     citation: "FSSAI Labelling and Display Regulations, 2020, Regulation 5(10)"
-    review_status: source_located_expert_review_required
     suggested_fix: "Enter the actual manufacture/packaging date."
+
   - id: LABEL_EXPIRY_OR_BEST_BEFORE
+    category: shelf_life_traceability
     check: required
     field: best_before
     severity: block
+    requirement: "Declare Expiry/Use-By date or Best Before date backed by shelf-life stability evidence (never invent shelf-life durations)."
+    requirement_kn: "ಪ್ರಾಯೋಗಿಕವಾಗಿ ದೃಢಪಡಿಸಿದ ಶೆಲ್ಫ್ ಲೈಫ್ ಆಧಾರದ ಮೇಲೆ Best Before / Use-By ದಿನಾಂಕವನ್ನು ನಮೂದಿಸಿ."
+    applicability: "All perishable and shelf-stable pre-packaged foods except exempted staples (sugar, salt, fresh produce, vinegar)."
+    exemptions: "Salt, solid sugar, confectionery sugar items, chewing gum exempt under Reg 5(10)(e)."
+    source_regulation: "FSS (Labelling and Display) Regulations, 2020"
+    clause: "Regulation 5(10)"
     effective_from: "2022-07-01"
+    amendment_reference: "Gazette Notification dated 9 Sep 2022"
+    verification_status: source_located_expert_review_required
+    review_status: source_located_expert_review_required
+    last_reviewed_date: "2026-12-15"
     message_en: "Expiry/use-by or best-before information is missing."
     message_kn: "ಅವಧಿ ಮುಗಿಯುವ ಅಥವಾ ಉತ್ತಮ ಬಳಕೆ ದಿನಾಂಕ ಅಗತ್ಯವಾಗಿದೆ."
     citation: "FSSAI Labelling and Display Regulations, 2020, Regulation 5(10)"
-    review_status: source_located_expert_review_required
     suggested_fix: "Use a validated shelf-life determination; never guess a date. Confirm the correct date-marking form for this food."
+
   - id: LABEL_ADDRESS
+    category: packer_manufacturer
     check: required
     field: packer_address
     severity: block
+    requirement: "Declare Name and Complete Address of Brand Owner, and where different, Manufacturer/Packer/Marketer with role qualification."
+    requirement_kn: "ತಯಾರಕರು / ಪ್ಯಾಕರ್ / ಬ್ರ್ಯಾಂಡ್ ಮಾಲೀಕರ ಪೂರ್ಣ ಹೆಸರು ಮತ್ತು ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ."
+    applicability: "All pre-packaged foods."
+    exemptions: "None for commercial packaged foods; verify multi-unit outer pack concessions where surface area <= 100 sq cm."
+    source_regulation: "FSS (Labelling and Display) Regulations, 2020"
+    clause: "Regulation 5(6)"
     effective_from: "2022-07-01"
+    amendment_reference: "Original Reg 2020"
+    verification_status: source_located_expert_review_required
+    review_status: source_located_expert_review_required
+    last_reviewed_date: "2026-12-15"
     message_en: "The applicable brand owner/manufacturer/packer name and complete address is missing."
     message_kn: "ಬ್ರ್ಯಾಂಡ್ ಮಾಲೀಕ/ತಯಾರಕ/ಪ್ಯಾಕರ್‌ನ ಸಂಪೂರ್ಣ ಹೆಸರು ಮತ್ತು ವಿಳಾಸ ಅಗತ್ಯವಾಗಿದೆ."
     citation: "FSSAI Labelling and Display Regulations, 2020, Regulation 5(6)"
-    review_status: source_located_expert_review_required
     suggested_fix: "Enter the correct role-qualified business name and complete address."
+
   - id: LABEL_VEG_MARK
+    category: labelling
     check: boolean_required
     field: veg_mark
     severity: block
+    requirement: "Display prescribed green Vegetarian dot-in-square or brown Non-Vegetarian triangle-in-square symbol covering all ingredients, additives, and processing aids."
+    requirement_kn: "ಎಲ್ಲಾ ಪದಾರ್ಥಗಳು ಮತ್ತು ಸಂಯೋಜಕಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಸಸ್ಯಾಹಾರಿ (ಹಸಿರು ಚುಕ್ಕೆ) ಅಥವಾ ಮಾಂಸಾಹಾರಿ ಗುರುತನ್ನು ಮುದ್ರಿಸಿ."
+    applicability: "All pre-packaged foods."
+    exemptions: "Verify minimum symbol dimension rules based on principal display panel area under Reg 5(4)."
+    source_regulation: "FSS (Labelling and Display) Regulations, 2020"
+    clause: "Regulation 5(4)"
     effective_from: "2022-07-01"
+    amendment_reference: "Original Reg 2020"
+    verification_status: source_located_expert_review_required
+    review_status: source_located_expert_review_required
+    last_reviewed_date: "2026-12-15"
     message_en: "Vegetarian/non-vegetarian declaration has not been confirmed."
     message_kn: "ಸಸ್ಯಾಹಾರಿ/ಮಾಂಸಾಹಾರಿ ಗುರುತನ್ನು ದೃಢಪಡಿಸಿಲ್ಲ."
     citation: "FSSAI Labelling and Display Regulations, 2020, Regulation 5(4)"
-    review_status: source_located_expert_review_required
     suggested_fix: "Confirm all ingredients, additives and processing aids of animal origin and apply the prescribed symbol."
+
   - id: LABEL_NUTRITION
+    rule_version: "2020.2"
+    category: nutrition
     check: required
     field: nutrition_per_100g
     severity: warning
+    published_date: "2020-11-17"
     effective_from: "2022-07-01"
-    message_en: "Nutrition information is unavailable; check whether the product is exempt before label approval."
-    message_kn: "ಪೌಷ್ಟಿಕಾಂಶ ಮಾಹಿತಿ ಇಲ್ಲ; ಲೇಬಲ್ ಅನುಮೋದನೆಗೂ ಮೊದಲು ವಿನಾಯಿತಿ ಅನ್ವಯಿಸುತ್ತದೆಯೇ ಪರಿಶೀಲಿಸಿ."
-    citation: "FSSAI Labelling and Display Regulations, 2020, Regulation 5(3) and its exemptions"
+    effective_until: "2027-06-30"
+    historical_versions:
+      - version: "2020.1"
+        effective_from: "2022-07-01"
+        effective_until: "2022-09-11"
+        summary: "Pre-Sep-2022 base nutrition panel without saturated/trans-fat >0.5% and animal-fat cholesterol thresholds."
+    requirement: "Declare Energy, Protein, Carbohydrate, Total Sugars, Added Sugars, Total Fat, Saturated Fat, Trans Fat, Cholesterol (if animal fat >0.5%), and Sodium per 100g/100ml or per serving (where non-exempt)."
+    requirement_kn: "ವಿನಾಯಿತಿ ಇಲ್ಲದ ಪ್ಯಾಕ್‌ಗಳಲ್ಲಿ ಶಕ್ತಿ, ಪ್ರೋಟೀನ್, ಕಾರ್ಬೋಹೈಡ್ರೇಟ್, ಸಕ್ಕರೆ, ಕೊಬ್ಬು, ಸ್ಯಾಚುರೇಟೆಡ್/ಟ್ರಾನ್ಸ್ ಕೊಬ್ಬು ಮತ್ತು ಸೋಡಿಯಂ ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ (ಪ್ರಸ್ತುತ ಮೂಲ ಅಂದಾಜು ಮಾತ್ರ ಲಭ್ಯವಿದೆ)."
+    applicability: "Pre-packaged foods not exempt under Regulation 5(3) proviso/Schedule."
+    exemptions: "Unprocessed single-ingredient agricultural products, tea/coffee, herbs/spices/condiments, packaged water, small packs <= 100 sq cm (unless health/nutrition claim is made); check 2022 saturated/trans-fat <=0.5% rule & 2027 NRC amendment."
+    source_regulation: "FSS (Labelling and Display) Regulations, 2020"
+    clause: "Regulation 5(3) and Gazette Notification dated 9 Sep 2022"
+    amendment_reference: "Gazette 9 Sep 2022 (Saturated/Trans fat >0.5%) & 24 Mar 2026 (eff. 1 Jul 2027)"
+    verification_status: source_reviewed_expert_review_required
     review_status: source_located_expert_review_required
-    suggested_fix: "Use validated composition/laboratory data where required; verify applicable exemptions. Prototype estimates are not label-ready."
+    last_reviewed_date: "2026-12-15"
+    message_en: "Nutrition information is unavailable or covers only basic 4 nutrients; check Regulation 5(3) spices/small-pack exemptions before label approval."
+    message_kn: "ಪೌಷ್ಟಿಕಾಂಶ ಮಾಹಿತಿ ಇಲ್ಲ ಅಥವಾ ಅಪೂರ್ಣವಾಗಿದೆ; ಮಸಾಲೆ/ಸಣ್ಣ ಪ್ಯಾಕ್ ವಿನಾಯಿತಿ ಅನ್ವಯಿಸುತ್ತದೆಯೇ ಪರಿಶೀಲಿಸಿ."
+    citation: "FSSAI Labelling and Display Regulations, 2020, Regulation 5(3) and its exemptions"
+    suggested_fix: "Verify whether product qualifies for spice/condiment or small-pack exemption; otherwise obtain validated lab analysis covering Sugars, Saturated Fat, Trans Fat, and Sodium."
+
+  - id: LABEL_NUTRITION_V2027
+    rule_version: "2027.1"
+    category: nutrition
+    check: required
+    field: nutrition_per_100g
+    severity: warning
+    published_date: "2026-03-24"
+    effective_from: "2027-07-01"
+    historical_versions:
+      - version: "2020.2"
+        effective_from: "2022-07-01"
+        effective_until: "2027-06-30"
+        summary: "Superseded base Reg 5(3) exemption framework prior to 24 Mar 2026 First Amendment commencement."
+    requirement: "Evaluate revised Reg 5(3) nutrition exemptions, <=100 cm2 small-package multi-unit disclosures, and updated non-retail container nutrition/mandatory information (effective 1 Jul 2027)."
+    requirement_kn: "ಜುಲೈ 1, 2027 ರಿಂದ ಜಾರಿಗೆ ಬರುವ ಪರಿಷ್ಕೃತ Reg 5(3) ಪೌಷ್ಟಿಕಾಂಶ ವಿನಾಯಿತಿಗಳು ಮತ್ತು <=100 cm2 ಸಣ್ಣ ಪ್ಯಾಕ್ ನಿಯಮಗಳನ್ನು ಅನ್ವಯಿಸಿ."
+    applicability: "Pre-packaged foods manufactured on or after 1 July 2027."
+    exemptions: "Revised Reg 5(3) small-pack & non-retail provisions per 24 Mar 2026 Gazette."
+    source_regulation: "FSS (Labelling and Display) First Amendment Regulations, 2026"
+    clause: "Gazette Notification dated 24 March 2026 (NRC), amending Reg 5(3)/Reg 8"
+    amendment_reference: "Notification dt 24_03_2026_NRC.pdf"
+    verification_status: source_reviewed_expert_review_required
+    review_status: source_reviewed_expert_review_required
+    last_reviewed_date: "2026-12-15"
+    message_en: "Nutrition declaration required under post-1 July 2027 Reg 5(3) / First Amendment 2026 framework."
+    upcoming_message_en: "Upcoming from 1 July 2027 (published 24 Mar 2026): LABEL_NUTRITION_V2027 updates nutrition exemptions."
+    message_kn: "ಜುಲೈ 1, 2027 ರಿಂದ ಪರಿಷ್ಕೃತ ಪೌಷ್ಟಿಕಾಂಶ ನಿಯಮ ಅನ್ವಯವಾಗುತ್ತದೆ."
+    citation: "FSS (Labelling and Display) First Amendment Regulations, 2026 (Gazette 24 Mar 2026)"
+    suggested_fix: "Review post-July-2027 Reg 5(3) exemptions and update label nutrition table."
 
   - id: LABEL_ALLERGEN_DECLARATION
+    category: allergens
     check: allergen_declaration
     severity: block
+    requirement: "Declare separately in bold/clear English wording (e.g. 'Contains: Nut, Milk') all 8 Reg 5(14) priority allergens (Gluten cereals, Crustaceans, Milk, Eggs, Fish, Peanuts/Tree nuts, Soy, Sulphites >=10mg/kg) including hidden allergens in compound ingredients; keep English wording intact."
+    requirement_kn: "ಪ್ರತ್ಯೇಕವಾಗಿ 'Contains: ...' ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಎಲ್ಲಾ ಪತ್ತೆಯಾದ ಅಲರ್ಜನ್‌ಗಳನ್ನು ಘೋಷಿಸಿ (ಸಂಯುಕ್ತ ಪದಾರ್ಥಗಳಲ್ಲಿನ ಗುಪ್ತ ಅಲರ್ಜನ್‌ಗಳೂ ಸೇರಿದಂತೆ)."
+    applicability: "All pre-packaged foods containing listed allergens, even below 5% compound threshold."
+    exemptions: "Raw agricultural commodities, foods whose common name itself identifies the single allergen, refined allergen-derived oils & distilled alcoholic beverages (verify exact clause 5(14) wording)."
+    source_regulation: "FSS (Labelling and Display) Regulations, 2020"
+    clause: "Regulation 5(14)"
     effective_from: "2022-07-01"
+    amendment_reference: "Gazette Notification dated 9 Sep 2022 (gluten/allergen proviso check)"
+    verification_status: source_reviewed_expert_review_required
+    review_status: source_located_expert_review_required
+    last_reviewed_date: "2026-12-15"
     message_en: "A detected allergen is not represented in the allergen declaration."
     message_kn: "ಗುರುತಿಸಿದ ಅಲರ್ಜನ್ ಅನ್ನು ಅಲರ್ಜನ್ ಘೋಷಣೆಯಲ್ಲಿ ಸೇರಿಸಿಲ್ಲ."
-    citation: "FSSAI Labelling and Display Regulations, 2020; verify current allergen declaration provisions and product applicability"
-    review_status: source_located_expert_review_required
-    suggested_fix: "Declare all applicable detected allergens and verify the exact prescribed format and cross-contact wording."
+    citation: "FSSAI Labelling and Display Regulations, 2020, Regulation 5(14)"
+    suggested_fix: "Declare all applicable detected allergens in required English format ('Contains: ...') and verify cross-contact wording."
+
+  - id: LABEL_CROSS_CONTAMINATION
+    category: allergens
+    check: cross_contact_declaration
+    severity: warning
+    requirement: "Where shared equipment/facility poses inadvertent cross-contact risk with a priority allergen, declare separately as 'May Contain: ...'."
+    requirement_kn: "ಹಂಚಿದ ಯಂತ್ರೋಪಕರಣಗಳಿಂದ ಅಲರ್ಜನ್ ಸಂಪರ್ಕದ ಸಾಧ್ಯತೆ ಇದ್ದಲ್ಲಿ 'May Contain: ...' ಎಂದು ಪ್ರತ್ಯೇಕವಾಗಿ ನಮೂದಿಸಿ."
+    applicability: "Facilities processing nuts, wheat, milk, sesame, or sulphites on shared lines."
+    exemptions: "Only declare 'May Contain' when unavoidable cross-contact risk exists after cleaning; never use as a substitute for known ingredient declarations."
+    source_regulation: "FSS (Labelling and Display) Regulations, 2020"
+    clause: "Regulation 5(14) (Precautionary Allergen / Cross-Contact)"
+    effective_from: "2022-07-01"
+    amendment_reference: "Original Reg 2020"
+    verification_status: source_reviewed_expert_review_required
+    review_status: source_reviewed_expert_review_required
+    last_reviewed_date: "2026-12-15"
+    message_en: "Shared-equipment cross-contact allergen warning ('May Contain: ...') should be checked for commercial mixes/oils."
+    message_kn: "ಮಿಶ್ರ ಪದಾರ್ಥಗಳು ಅಥವಾ ಹಂಚಿದ ಗಿರಣಿಗಳಿಂದ ಅಲರ್ಜನ್ ಸಂಪರ್ಕದ ಅಪಾಯವನ್ನು ಪರಿಶೀಲಿಸಿ."
+    citation: "FSSAI Labelling and Display Regulations, 2020, Regulation 5(14)"
+    suggested_fix: "Confirm supplier and mill cleaning SOPs; add 'May Contain: <Allergen>' if shared equipment cross-contact cannot be excluded."

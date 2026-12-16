@@ -1,0 +1,335 @@
+# Structured FSSAI Food Additive & INS Knowledge Base
+# Sources: FSS (Food Products Standards and Food Additives) Regulations, 2011 (Appendix A & Reg 2.9)
+# and FSS (Labelling and Display) Regulations, 2020.
+# SAFETY RULE: Never apply one FCS category's limit to another category. Any category-specific numeric
+# Maximum Permitted Level (mg/kg) not directly extracted from Appendix A stays marked `needs_review`.
+
+schema_version: "2.0"
+last_reviewed_date: "2026-12-15"
+
+additives:
+  - ins_number: "INS 414"
+    additive_name: "Acacia gum (Gum arabic)"
+    name_kn: "ಗಮ್ ಅರೇಬಿಕ್ / ಅಂಟು (INS 414)"
+    functional_class: ["Stabilizer", "Thickener", "Emulsifier"]
+    synonyms_aliases: ["gum arabic", "acacia gum", "e414", "ins 414"]
+    permitted_food_categories:
+      - "12.2.2 Seasonings and condiments (verify compounded hing carry-over)"
+      - "05.0 Confectionery / 07.0 Bakery wares"
+    maximum_usage_limit: "GMP in Appendix A Table 1 (GMP Table: INS 414); Excluded for 12.2.1 Herbs (EXCLUDING SPICES) via Annex to GMP; explicitly allowed in Reg 2.9.29 Compounded Asafoetida (Bandhani Hing)."
+    conditions_and_restrictions: "Primary source Appendix A Version 3 (01.08.2025): permitted in GMP Table subject to Reg 3.1.1(8) except Annex-listed categories (12.2.1 Herbs excluding spices, 06.1/06.2 flours). Reg 2.9.29 explicitly permits gum arabic in compounded asafoetida; check Reg 5(2) functional carry-over declaration."
+    applicable_regulation: "FSS (Food Products Standards and Food Additives) Regulations, 2011"
+    clause: "Appendix A Version 3 (01.08.2025) GMP Table & Annex Sr. 68; Reg 2.9.29; Labelling Reg 5(2)"
+    effective_date: "2011-08-05"
+    verification_status: "source_reviewed_expert_review_required"
+    last_reviewed_date: "2026-12-15"
+    category_limits:
+      - fcs_code: "12.2.1"
+        fcs_name: "Herbs, spices, masalas, spice mixtures"
+        permitted: "conditional_needs_review"
+        max_level: "GMP (carrier via Reg 2.9.29 compounded hing; Herbs excluded from GMP Table)"
+        unit: "GMP"
+        basis: "Appendix A Version 3 (01.08.2025) Annex to GMP Sr. 68 excludes '12.2.1 Herbs and spices (EXCLUDING SPICES)'; Reg 2.9.29 permits INS 414 in compounded hing, while Reg 2.9.20/single-spice standards require formulation check."
+        verification_status: "needs_review"
+      - fcs_code: "12.2.2"
+        fcs_name: "Seasonings and condiments"
+        permitted: "conditional_needs_review"
+        max_level: "GMP (GMP Table; Annex to GMP does not exclude 12.2.2)"
+        unit: "GMP"
+        basis: "Appendix A Version 3 (01.08.2025) GMP Table (p.355/L13496); confirm technological carry-over vs Reg 5(2)."
+        verification_status: "needs_review"
+
+  - ins_number: "INS 211"
+    additive_name: "Sodium benzoate"
+    name_kn: "ಸೋಡಿಯಂ ಬೆಂಜೋಯೇಟ್ (INS 211)"
+    functional_class: ["Preservative"]
+    synonyms_aliases: ["sodium benzoate", "e211", "ins 211", "benzoate of soda"]
+    permitted_food_categories:
+      - "12.6 Sauces and like products (subject to Appendix A sub-category cap)"
+      - "04.2.2.6 / 04.1.2.5 Pickles, jams & vegetable preparations"
+      - "14.1.4 Water-based flavoured drinks"
+    maximum_usage_limit: "Verified Appendix A Version 3 (01.08.2025): 1,000 mg/kg in 12.2.2 & 12.6 & 07.2; 3,000 mg/kg in 04.2.2.6 (Note 13: as benzoic acid); prohibited (0) in 12.2.1 Reg 2.9.19 curry powder. Note 91 singly or in combination: Benzoates and sorbates applies in Table 14 (14.1.2.1/14.1.2.3/14.1.3.1/14.1.4), NOT printed on Table 4/7/12 rows."
+    conditions_and_restrictions: "Must NOT be applied to dry spices/curry powder (Reg 2.9.19 requires free from preservatives other than common salt). In Appendix A Version 3 (01.08.2025), BENZOATES limits are expressed as benzoic acid (Note 13); 12.2.2/12.6/04.2.2.6 do NOT carry Note 91 (unlike Table 14 beverages)."
+    applicable_regulation: "FSS (Food Products Standards and Food Additives) Regulations, 2011"
+    clause: "Appendix A Version 3 (01.08.2025) Table 4 (4.2.2.6), Table 7 (7.2.1/7.2.2), Table 12 (12.2.2, 12.6), Notes 13 & 91; Reg 2.9.19"
+    effective_date: "2011-08-05"
+    verification_status: "source_reviewed_expert_review_required"
+    last_reviewed_date: "2026-12-15"
+    category_limits:
+      - fcs_code: "12.2.1"
+        fcs_name: "Curry powder / dry spices (Reg 2.9.19)"
+        permitted: false
+        max_level: 0
+        unit: "mg/kg"
+        basis: "Reg 2.9.19 explicitly requires curry powder to be free from preservatives other than common salt; omitted from Appendix A Table 12 row 12.2.1."
+        verification_status: "source_verified_prohibition"
+      - fcs_code: "12.6"
+        fcs_name: "Sauces and like products (12.6.1 / 12.6.2)"
+        permitted: "conditional_needs_review"
+        max_level: 1000
+        unit: "mg/kg"
+        basis: "Appendix A Version 3 (01.08.2025) Table 12 row 12.6: BENZOATES 1,000 mg/kg (no Note 91 on 12.6; calculate sodium benzoate -> benzoic acid equivalence, requires compliance confirmation)."
+        verification_status: "source_reviewed_expert_review_required"
+      - fcs_code: "04.2.2.6"
+        fcs_name: "Vegetable pickles / pulps"
+        permitted: "conditional_needs_review"
+        max_level: 3000
+        unit: "mg/kg"
+        basis: "Appendix A Version 3 (01.08.2025) Table 4 row 4.2.2.6: BENZOATES 3,000 mg/kg (Note 13: as benzoic acid); verify vertical Reg 2.3.42 Pickle standard alignment before use."
+        verification_status: "needs_review"
+
+  - ins_number: "INS 202"
+    additive_name: "Potassium sorbate"
+    name_kn: "ಪೊಟ್ಯಾಸಿಯಮ್ ಸೋರ್ಬೇಟ್ (INS 202)"
+    functional_class: ["Preservative"]
+    synonyms_aliases: ["potassium sorbate", "e202", "ins 202"]
+    permitted_food_categories:
+      - "07.0 Bakery wares (sub-category restricted)"
+      - "12.6 Sauces and like products (Note 91 combined cap)"
+      - "04.2.2 Processed vegetables & pickles"
+    maximum_usage_limit: "Verified Appendix A Version 3 (01.08.2025): 1,000 mg/kg as sorbic acid (Note 42) in 07.0, 12.2, 12.6.1-12.6.4, 04.2.2.6; Note 91 combined limit applies ONLY in Table 14 fruit beverages/nectars; prohibited in Reg 2.9.19 curry powder."
+    conditions_and_restrictions: "Calculated as sorbic acid (Note 42); Note 127 (on served to consumer basis) also applies on 12.6.2; prohibited in Reg 2.9.19 Curry Powder."
+    applicable_regulation: "FSS (Food Products Standards and Food Additives) Regulations, 2011"
+    clause: "Appendix A Version 3 (01.08.2025) Table 4 (4.2.2.6), Table 7 (7.0), Table 12 (12.2, 12.6.1-12.6.4), Notes 42 & 127; Note 91 (Table 14)"
+    effective_date: "2011-08-05"
+    verification_status: "source_reviewed_expert_review_required"
+    last_reviewed_date: "2026-12-15"
+    category_limits:
+      - fcs_code: "12.2.1"
+        fcs_name: "Curry powder / single spices (Reg 2.9.19)"
+        permitted: false
+        max_level: 0
+        unit: "mg/kg"
+        basis: "Prohibited in Reg 2.9.19 Curry Powder; omitted under 12.2.1 row despite parent 12.2 row."
+        verification_status: "source_verified_prohibition"
+      - fcs_code: "07.0"
+        fcs_name: "Bakery wares"
+        permitted: "conditional_needs_review"
+        max_level: 1000
+        unit: "mg/kg"
+        basis: "Appendix A Version 3 (01.08.2025) Table 7 row 7.0: SORBATES 1,000 mg/kg (Note 42: as sorbic acid); verify potassium sorbate salt-weight conversion."
+        verification_status: "source_reviewed_expert_review_required"
+      - fcs_code: "12.6"
+        fcs_name: "Sauces and like products"
+        permitted: "conditional_needs_review"
+        max_level: 1000
+        unit: "mg/kg"
+        basis: "Appendix A Version 3 (01.08.2025) Table 12 rows 12.6.1-12.6.4: SORBATES 1,000 mg/kg (Note 42; Note 127 on 12.6.2); verify sub-category and salt conversion."
+        verification_status: "source_reviewed_expert_review_required"
+
+  - ins_number: "INS 223"
+    additive_name: "Sodium metabisulphite"
+    name_kn: "ಸೋಡಿಯಂ ಮೆಟಾಬೈಸಲ್ಫೈಟ್ (INS 223)"
+    functional_class: ["Preservative", "Antioxidant", "Bleaching agent"]
+    synonyms_aliases: ["sodium metabisulphite", "sodium metabisulfite", "e223", "ins 223"]
+    permitted_food_categories:
+      - "04.2.2.6 Vegetable pulps, purees, pastes and pickles (300 mg/kg Note 44, 205)"
+      - "12.2.1 Herbs, spices, masalas (150 mg/kg Table 12; verify vertical Reg 2.9 spice rules)"
+      - "12.2.2 Seasonings and condiments (200 mg/kg Note 44 as residual SO2)"
+      - "12.6 Sauces and like products (300 mg/kg)"
+    maximum_usage_limit: "Verified Appendix A Version 3 (01.08.2025): 150 mg/kg (12.2.1), 200 mg/kg Note 44 (12.2.2), 300 mg/kg (12.6 & 04.2.2.6) as residual SO2; concentrations >= 10 mg/kg trigger mandatory allergen declaration (Reg 5(14)(h))."
+    conditions_and_restrictions: "Note 44 (As residual SO2); Note 205 (4.2.2.6 browning limit 50 mg/kg exception). Note 223 in Appendix A Version 3 relates to Sorbates in added fruit/veg/meat (3,000 mg/kg), NOT 12.2.2 sulphites. ALLERGEN MANDATE: Residual sulphites >= 10 mg/kg MUST declare 'Contains Sulphite' under Labelling Reg 5(14)(h)."
+    applicable_regulation: "FSS (Food Products Standards and Food Additives) 2011 & FSS (Labelling and Display) 2020"
+    clause: "Appendix A Version 3 (01.08.2025) Table 4 (4.2.2.6), Table 12 (12.2.1, 12.2.2, 12.6), Notes 44 & 205; Labelling Reg 5(14)(h)"
+    effective_date: "2022-07-01"
+    verification_status: "source_reviewed_expert_review_required"
+    last_reviewed_date: "2026-12-15"
+    category_limits:
+      - fcs_code: "04.2.2"
+        fcs_name: "Processed/dried vegetables & pickles (04.2.2.6)"
+        permitted: "conditional_needs_review"
+        max_level: 300
+        unit: "mg/kg SO2"
+        basis: "Appendix A Version 3 (01.08.2025) Table 4 row 4.2.2.6: SULFITES 300 mg/kg (Notes 44, 205); sub-categories 04.2.2.1-04.2.2.8 vary (50-500 mg/kg); declare 'Contains Sulphite' if >=10 mg/kg."
+        verification_status: "needs_review"
+      - fcs_code: "12.2.2"
+        fcs_name: "Seasonings and condiments"
+        permitted: "conditional_needs_review"
+        max_level: 200
+        unit: "mg/kg SO2"
+        basis: "Appendix A Version 3 (01.08.2025) Table 12 row 12.2.2: SULFITES 200 mg/kg (Note 44: As residual SO2); requires assay & allergen check (>=10 mg/kg)."
+        verification_status: "source_reviewed_expert_review_required"
+
+  - ins_number: "INS 330"
+    additive_name: "Citric acid"
+    name_kn: "ಸಿಟ್ರಿಕ್ ಆಮ್ಲ / ನಿಂಬೆ ಉಪ್ಪು (INS 330)"
+    functional_class: ["Acidity regulator", "Antioxidant", "Sequestrant"]
+    synonyms_aliases: ["citric acid", "e330", "ins 330", "limbu sat"]
+    permitted_food_categories:
+      - "Table 1 GMP categories (e.g. 12.2.2, 12.6, 15.0, 04.2.2)"
+    maximum_usage_limit: "GMP in permitted Appendix A Table 1 categories unless restricted by Reg 2.x commodity standard."
+    conditions_and_restrictions: "Excluded from minimally processed single whole spices (12.2.1) and standardized plain dairy/oils."
+    applicable_regulation: "FSS (Food Products Standards and Food Additives) Regulations, 2011"
+    clause: "Appendix A Table 1 (GMP)"
+    effective_date: "2011-08-05"
+    verification_status: "needs_review"
+    last_reviewed_date: "2026-12-15"
+    category_limits:
+      - fcs_code: "12.2.2"
+        fcs_name: "Seasonings and condiments"
+        permitted: true
+        max_level: "GMP"
+        unit: "GMP"
+        basis: "Appendix A Table 1 GMP (confirm individual product standard exclusions)."
+        verification_status: "needs_review"
+      - fcs_code: "12.6"
+        fcs_name: "Sauces and like products"
+        permitted: true
+        max_level: "GMP"
+        unit: "GMP"
+        basis: "Appendix A Table 1 GMP."
+        verification_status: "needs_review"
+
+  - ins_number: "INS 300"
+    additive_name: "Ascorbic acid (L-)"
+    name_kn: "ಆಸ್ಕೋರ್ಬಿಕ್ ಆಮ್ಲ (INS 300)"
+    functional_class: ["Antioxidant", "Flour treatment agent"]
+    synonyms_aliases: ["ascorbic acid", "vitamin c additive", "e300", "ins 300"]
+    permitted_food_categories:
+      - "06.2 Flours / 07.1 Breads / 04.1 Processed fruits"
+    maximum_usage_limit: "GMP in permitted Table 1 categories; confirm if numeric cap applies in specific Reg 2.x flour/bakery standards (needs_review)."
+    conditions_and_restrictions: "Vitamin C nutrition/fortification claims trigger FSS (Fortification of Foods) Regulations rules."
+    applicable_regulation: "FSS (Food Products Standards and Food Additives) Regulations, 2011"
+    clause: "Appendix A"
+    effective_date: "2011-08-05"
+    verification_status: "needs_review"
+    last_reviewed_date: "2026-12-15"
+    category_limits:
+      - fcs_code: "07.0"
+        fcs_name: "Bakery wares"
+        permitted: true
+        max_level: "GMP (check bread flour treatment clauses)"
+        unit: "GMP"
+        basis: "Verify Appendix A 07.1/07.2 sub-category table."
+        verification_status: "needs_review"
+
+  - ins_number: "INS 322"
+    additive_name: "Lecithins"
+    name_kn: "ಲೆಸಿಥಿನ್ (INS 322)"
+    functional_class: ["Emulsifier", "Antioxidant"]
+    synonyms_aliases: ["lecithin", "soy lecithin", "soya lecithin", "e322", "ins 322"]
+    permitted_food_categories:
+      - "05.0 Confectionery / 07.0 Bakery wares / 15.0 Ready-to-eat savouries"
+    maximum_usage_limit: "GMP in Table-1 eligible categories (verify exact FCS category in Appendix A)."
+    conditions_and_restrictions: "ALLERGEN SOURCE CHECK: Soy-derived lecithin requires 'Contains Soy' and egg-derived requires 'Contains Egg' under Reg 5(14)."
+    applicable_regulation: "FSS (Food Products Standards and Food Additives) 2011 & Labelling 2020"
+    clause: "Appendix A Table 1 & Labelling Reg 5(14)"
+    effective_date: "2022-07-01"
+    verification_status: "source_reviewed_expert_review_required"
+    last_reviewed_date: "2026-12-15"
+    category_limits:
+      - fcs_code: "07.0"
+        fcs_name: "Bakery wares"
+        permitted: true
+        max_level: "GMP"
+        unit: "GMP"
+        basis: "Appendix A Table 1 GMP."
+        verification_status: "needs_review"
+      - fcs_code: "15.0"
+        fcs_name: "Ready-to-eat savouries"
+        permitted: true
+        max_level: "GMP"
+        unit: "GMP"
+        basis: "Appendix A Table 1 GMP."
+        verification_status: "needs_review"
+
+  - ins_number: "INS 500(ii)"
+    additive_name: "Sodium hydrogen carbonate (Baking soda)"
+    name_kn: "ಅಡುಗೆ ಸೋಡಾ (INS 500(ii))"
+    functional_class: ["Raising agent", "Acidity regulator", "Anti-caking agent"]
+    synonyms_aliases: ["sodium bicarbonate", "baking soda", "ins 500", "ins 500(ii)", "e500", "cooking soda"]
+    permitted_food_categories:
+      - "07.0 Bakery wares"
+      - "15.0 Ready-to-eat savouries"
+      - "06.6 Batters / papads"
+    maximum_usage_limit: "GMP in Appendix A Version 3 (01.08.2025) GMP Table (p.357/L13588); NOT permitted in 06.1/06.2 Flours (Annex to GMP Sr. 29-32)."
+    conditions_and_restrictions: "Annex to GMP excludes whole/broken grain (6.1) and flours/starches (6.2/6.2.1/6.2.2); permitted at GMP in 07.0 Bakery wares and 06.6 Batters / 15.0 Savouries (confirm Reg 2.4 papad alkalinity norms separately). Contributes sodium to Reg 5(3) nutrition."
+    applicable_regulation: "FSS (Food Products Standards and Food Additives) Regulations, 2011"
+    clause: "Appendix A Version 3 (01.08.2025) GMP Table & Annex Sr. 29-32"
+    effective_date: "2011-08-05"
+    verification_status: "source_reviewed_expert_review_required"
+    last_reviewed_date: "2026-12-15"
+    category_limits:
+      - fcs_code: "07.0"
+        fcs_name: "Bakery wares"
+        permitted: "conditional_needs_review"
+        max_level: "GMP"
+        unit: "GMP"
+        basis: "Appendix A Version 3 (01.08.2025) GMP Table (07.0 Bakery not excluded in Annex to GMP)."
+        verification_status: "needs_review"
+      - fcs_code: "06.6"
+        fcs_name: "Batters / cereal papads"
+        permitted: "conditional_needs_review"
+        max_level: "GMP (Annex to GMP excludes 06.1/06.2 Flours, not 06.6 Batters; verify Reg 2.4 papad alkalinity limits)"
+        unit: "GMP"
+        basis: "Verify vertical Reg 2.4 papad alkaline-salt standard before applying 06.6 GMP."
+        verification_status: "needs_review"
+
+  - ins_number: "INS 551"
+    additive_name: "Silicon dioxide (amorphous)"
+    name_kn: "ಸಿಲಿಕಾನ್ ಡೈಆಕ್ಸೈಡ್ (INS 551)"
+    functional_class: ["Anti-caking agent"]
+    synonyms_aliases: ["silicon dioxide", "anti-caking agent 551", "e551", "ins 551"]
+    permitted_food_categories:
+      - "GMP Table categories (Appendix A Version 3, 01.08.2025): e.g. 12.2.2 Seasonings & condiments (NOT in Annex to GMP); 12.1.1 Salt (GMP)"
+      - "Numeric caps in specific tables: 1.5 Milk/cream powder (10,000 mg/kg) and 11.1.2 Powdered sugar (15,000 mg/kg Note 56)"
+      - "3.3.1(3) Powder flavouring substances (max 2% = 20,000 mg/kg)"
+    maximum_usage_limit: "Discrepancy resolved via Appendix A Version 3 (01.08.2025): Table 12 (12.2/12.2.1/12.2.2) contains NO 10,000 or 15,000 mg/kg row for INS 551 (10,000 mg/kg is in Cat 1.5; 15,000 mg/kg Note 56 is in Cat 11.1.2; Codex/2015 draft cited 10k/15k). Consolidated FSSAI Appendix A lists INS 551 in the GMP Table (under Reg 3.1.1(8)), with Annex Sr. 68 excluding '12.2.1 Herbs and spices (EXCLUDING SPICES)'."
+    conditions_and_restrictions: "While 12.2.2 is not excluded in Annex to GMP, Reg 3.1.1(8) restricts GMP use to the lowest level necessary, and vertical Reg 2.9.20 Mixed Masala Powder / 2.9.19 Curry Powder contain no explicit anti-caking clause; retain fail-closed needs_review pending regulatory confirmation."
+    applicable_regulation: "FSS (Food Products Standards and Food Additives) Regulations, 2011"
+    clause: "Appendix A Version 3 (01.08.2025) GMP Table & Annex Sr. 68, Table 1 (1.5), Table 11 (11.1.2), Table 12 (12.1.1); Reg 3.3.1(3)"
+    effective_date: "2011-08-05"
+    verification_status: "source_reviewed_expert_review_required"
+    last_reviewed_date: "2026-12-15"
+    category_limits:
+      - fcs_code: "12.2.1"
+        fcs_name: "Herbs, spices, masalas, spice mixtures"
+        permitted: "conditional_needs_review"
+        max_level: "GMP (Annex Sr. 68 excludes Herbs; EXCLUDING SPICES — confirm vertical Reg 2.9.20)"
+        unit: "GMP"
+        basis: "Consolidated Appendix A Version 3 (01.08.2025) omits numeric 10k/15k row from Table 12 12.2.1 and lists INS 551 in GMP Table (Annex Sr. 68 excludes Herbs only). Vertical Reg 2.9.20/2.9.19 lack anti-caking authorization -> retain needs_review."
+        verification_status: "needs_review"
+      - fcs_code: "12.2.2"
+        fcs_name: "Seasonings and condiments"
+        permitted: "conditional_needs_review"
+        max_level: "GMP (GMP Table Reg 3.1.1(8); Table 12 lists no numeric cap; earlier 10k/15k figures came from Cat 1.5/11.1.2 or Codex)"
+        unit: "GMP"
+        basis: "Appendix A Version 3 (01.08.2025) GMP Table (12.2.2 not in Annex to GMP); confirm technological necessity under Reg 3.1.1(8)."
+        verification_status: "needs_review"
+      - fcs_code: "12.6"
+        fcs_name: "Sauces and like products"
+        permitted: "conditional_needs_review"
+        max_level: "needs_review"
+        unit: "mg/kg"
+        basis: "Do NOT apply 12.2/11.1.2 dry-powder limits to 12.6 liquid sauces."
+        verification_status: "needs_review"
+
+  - ins_number: "INS 420"
+    additive_name: "Sorbitol / Sorbitol syrup"
+    name_kn: "ಸೋರ್ಬಿಟಾಲ್ (INS 420)"
+    functional_class: ["Sweetener", "Humectant", "Bulking agent"]
+    synonyms_aliases: ["sorbitol", "sorbitol syrup", "e420", "ins 420"]
+    permitted_food_categories:
+      - "GMP Table categories (Appendix A Version 3, 01.08.2025: 420(i) Sorbitol & 420(ii) Sorbitol syrup, subject to Annex exclusions & Reg 3.1.1(7)-(8))"
+    maximum_usage_limit: "GMP in non-Annex-excluded food categories per Appendix A Version 3 (01.08.2025); >= 10% Sorbitol/Sorbitol syrup triggers mandatory boxed warning declaration under Schedule II."
+    conditions_and_restrictions: "FSS (Labelling and Display) Amendment in force 10 Sep 2021 (FBO compliance deadline extended to 1 Jul 2022 vide Direction F.No.REG/L&D-Extension/FSSAI-2021 dated 22 Oct 2021): >= 10% Sorbitol and Sorbitol syrup MUST print boxed declaration 'May have laxative effect, cause bloating and diarrhea in children; and reduce calcium absorption in post-menopausal women.'"
+    applicable_regulation: "FSS (Food Products Standards and Food Additives) 2011 & FSS (Labelling and Display) Regulations, 2020"
+    clause: "Appendix A Version 3 (01.08.2025) GMP Table (420(i)/(ii)); Labelling & Display Schedule II Item 5 (w.e.f. 10.09.2021, compliance 01.07.2022)"
+    effective_date: "2021-09-10"
+    verification_status: "source_reviewed_expert_review_required"
+    last_reviewed_date: "2026-12-15"
+    category_limits:
+      - fcs_code: "12.2.2"
+        fcs_name: "Seasonings and condiments"
+        permitted: "conditional_needs_review"
+        max_level: "GMP (only if technologically justified per Reg 3.1.1(7); not standard in savoury chutney pudi)"
+        unit: "GMP / warning >=10%"
+        basis: "12.2.2 is not in Annex to GMP Table, but Reg 3.1.1(7) requires genuine technological justification and Schedule II Item 5 warning triggers >=10%."
+        verification_status: "needs_review"
+      - fcs_code: "07.0"
+        fcs_name: "Bakery wares"
+        permitted: "conditional_needs_review"
+        max_level: "GMP (420(i)/(ii) in GMP Table; Schedule II boxed warning required if >=10%)"
+        unit: "GMP / warning >=10%"
+        basis: "Appendix A Version 3 (01.08.2025) GMP Table; mandatory boxed warning at >=10% (w.e.f. 2021-09-10, compliance 2022-07-01)."
+        verification_status: "needs_review"
