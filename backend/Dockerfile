@@ -20,6 +20,7 @@ COPY person4_compliance person4_compliance
 WORKDIR /app/backend
 # The SQLite file lives inside the container and is re-seeded on every start: fine for a demo,
 # and POST /dev/reset works too. DEV_ROUTES=0 hides /dev/* once the demo is over.
-ENV DEV_ROUTES=1 PYTHONUNBUFFERED=1
+# DEMO_IDLE_RESET_MIN: after 30 unused minutes, the next visitor gets fresh demo data (0 = off).
+ENV DEV_ROUTES=1 PYTHONUNBUFFERED=1 DEMO_IDLE_RESET_MIN=30
 EXPOSE 8000
 CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

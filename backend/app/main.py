@@ -10,6 +10,7 @@ from fastapi import FastAPI  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from sqlmodel import Session  # noqa: E402
 
+from app import fresh_demo  # noqa: E402
 from app.db import engine, init_db  # noqa: E402
 from app.routers import agent, approvals, batches, core, dev, public, voice  # noqa: E402
 from app.seed import is_empty, load_seed  # noqa: E402
@@ -28,6 +29,12 @@ app = FastAPI(title="AaharSetu API", version="0.1.0", lifespan=lifespan)
 
 # Prototype: any origin may call the API (the phone app and the public QR page are on other domains).
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+
+@app.middleware("http")
+async def fresh_demo_for_each_visitor(request, call_next):
+    fresh_demo.before_request(request.url.path, request.method, engine)
+    return await call_next(request)
 
 
 @app.get("/health", tags=["health"])

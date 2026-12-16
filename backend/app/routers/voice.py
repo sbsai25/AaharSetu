@@ -35,6 +35,11 @@ router = APIRouter(prefix="/voice", tags=["voice (P2)"])
 _talks: dict[int, Any] = {}  # maker id -> P2's AaharSetuAgent
 
 
+def forget_talks() -> None:
+    """Demo reset: the next visitor must not see the last one's recipe conversation."""
+    _talks.clear()
+
+
 class Transcript(BaseModel):
     text: str
     language_code: Optional[str] = None
