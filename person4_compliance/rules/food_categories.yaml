@@ -1,0 +1,138 @@
+# Structured AaharSetu Internal Product Category <-> FSSAI Food Category System (FCS) Mapping
+# Keeps AaharSetu's internal product key strictly separate from official FSSAI FCS codes.
+# NEVER automatically classify traditional regional dry chutney powder as Proprietary Food without
+# evaluating Reg 2.9.20 Mixed Masala Powder and FCS 12.2.2 Seasonings & Condiments first.
+
+schema_version: "2.0"
+last_reviewed_date: "2026-12-15"
+
+categories:
+  - aaharsetu_internal_category: "dry_chutney_powder"
+    category_number: "12.2.2"
+    official_category_name: "Seasonings and condiments (primary FCS candidate for dry regional chutney pudi; confirm vs 12.2.1 Mixed Masala Powder Reg 2.9.20, 18.2.4 RTE/RTC mixes, or Proprietary Food Reg 2.12)"
+    subcategory: "12.2.2 Seasonings and condiments (Appendix A Version 3 p.53: spice mixes with other ingredients which go as toppings to sprinkle on rice/foods, e.g. Puliyogare mix)"
+    name_kn: "ಒಣ ಚಟ್ನಿ ಪುಡಿ / ಸೀಸನಿಂಗ್ ಮತ್ತು ಕಾಂಡಿಮೆಂಟ್ಸ್"
+    example_food_products: ["Groundnut / Shenga Chutney Pudi", "Hurigadale / Roasted Gram Chutney Pudi", "Gurellu / Flaxseed Pudi", "Curry leaf powder", "Idli milagai podi"]
+    relevant_additive_permissions: ["INS 551 (Appendix A Version 3 01.08.2025 GMP Table, 12.2.2 not in Annex to GMP; confirm vertical Reg 2.9.20/technological need — needs_review)", "INS 414 (GMP Table / Reg 2.9.29 compounded hing — needs_review)", "BENZOATES 1,000 mg/kg Note 13 & SORBATES 1,000 mg/kg Note 42 in 12.2/12.2.2 (prohibited in Reg 2.9.19 curry powder)"]
+    applicable_standards: "FSS (Food Products Standards & Food Additives) Reg 2011: Appendix A Version 3 (01.08.2025) FCS 12.2.2, Reg 2.9.20 Mixed Masala Powder (Grade A >=85%, B >=40%, C >=25% spice content), Sec 16(5) Order 19.07.2021 (18.2.4), Reg 2.12 Proprietary Food"
+    proprietary_food_risk_note: "DO NOT auto-classify as Proprietary Food (Central License). Under Reg 2.12.1(1) Proviso, quality deviation from a standardized product does not qualify as Proprietary Food; non-standardized 12.2.2/Proprietary items use Reg 2.12 (Central License) while FoSCoS Category 99 is reserved for 'Substances added to food' (Order 28.05.2020)."
+    requires_human_confirmation: true
+    auto_proprietary_classification_prohibited: true
+    verification_status: "source_reviewed_expert_review_required"
+    last_reviewed_date: "2026-12-15"
+    candidate_classifications:
+      - fcs_code: "12.2.2"
+        label: "Seasonings and condiments (Appendix A Horizontal Category)"
+        license_impact: "Verify FoSCoS route: FCS 12.2.2 defines the horizontal descriptor, but lacks a vertical Reg 2.9 product standard (unless qualifying as Reg 2.9.20 Mixed Masala), so manufacturers of non-standardized mixes under 12.2.2 may require Proprietary Food Central License on FoSCoS (Registration applies up to Rs 12L)."
+        when_supported: "Appendix A Version 3 (01.08.2025) p.53 explicitly defines 12.2.2 as 'spice mixes with other ingredients which go as toppings to sprinkle on rice and other foods, and include seasonings for noodles, Puliyogare mix, onion salt, garlic salt etc.' Fits dry groundnut/chutney pudi unless spice content >=25% qualifies under Reg 2.9.20."
+        label_obligations: "Standard FSSAI Labelling 2020 rules (declare peanut/nut/sesame/wheat allergens & INS 414 from hing if technologically functional)."
+        suitability_for_dry_chutney_pudi: "strong_candidate_confirm_on_foscos"
+      - fcs_code: "12.2.1"
+        label: "Mixed Masala Powder (Regulation 2.9.20 + FCS 12.2.1)"
+        license_impact: "Standardized product (Petty Registration / State License under General Manufacturing)"
+        when_supported: "Supported IF the blend meets ALL Reg 2.9.20(2)-(4) criteria (Chapter 2.9 Version 4 p.29): >=25.0% Spice Content by mass (Grade C; B>=40%; A>=85%), Moisture <=12.0%, Volatile oil >=0.1% (dry basis), Acid Insoluble Ash <=2.0%. Nuts, pulses, oils, sweeteners & dried vegetables are explicitly allowed."
+        label_obligations: "Mandatory Reg 2.9.20(5)-(6): print minimum '% Spice Content' and declare salt content if >5%; free from added colour."
+        suitability_for_dry_chutney_pudi: "conditional_if_spice_standards_met"
+      - fcs_code: "18.2"
+        label: "Indian Snacks & Savouries / Traditional Mixes (Section 16(5) Order 19.07.2021 — Sub-category 18.2.4)"
+        license_impact: "General Manufacturing Registration / State License (explicit FSSAI relief from Proprietary Food for Indian traditional RTE/RTC mixes)"
+        when_supported: "FSSAI Order File No. 1(13)/Indian Snacks and Sweets/Codex/FSSAI-2021 dated 19.07.2021 Annex I & Table 2: sub-category 18.2.4 covers multi-component RTE/RTC Indian mixes requiring minimal consumer preparation (heating/thawing/rehydrating, e.g. pongal mix, puliyogare mix, vada mix) mapped to FSSR Cat 16 / 6.6; Para 3 excludes products already standardized/mapped under Cat 01-14."
+        label_obligations: "Complies with Food Category 16 / 6.6 + GMP Table additives per Annexure II Table 2 of Order dated 19.07.2021."
+        suitability_for_dry_chutney_pudi: "secondary_traditional_option"
+      - fcs_code: "proprietary_food_reg_2_12"
+        label: "Proprietary Food (Regulation 2.12 — NEVER FoSCoS Category 99)"
+        license_impact: "Mandatory FSSAI Central License (Rs 7,500/year) even for small home makers (unless qualifying under Petty Registration or Cat 18/2.9.20)!"
+        when_supported: "Reg 2.12.1(1)-(3) applies ONLY if non-standardized under FSSR (excluding quality deviations from standardized foods) using only standardized/permitted or ICMR-NIN IFCT 2017 ingredients and declaring nearest Appendix A FCS category on label. Note: FoSCoS Category 99 is 'Substances added to food' (Order 28.05.2020), NOT Proprietary Food."
+        label_obligations: "Must declare generic name, nature, composition, nearest Appendix A Food Category (e.g. 12.2.2), and full ingredients/additives."
+        suitability_for_dry_chutney_pudi: "fallback_only_with_human_confirmation"
+
+  - aaharsetu_internal_category: "spices"
+    category_number: "12.2.1"
+    official_category_name: "Herbs, spices, masalas, spice mixtures (including oleoresins/extracts)"
+    subcategory: "12.2.1 Herbs and spices / Mixed Masala Powder (Reg 2.9.19 / 2.9.20)"
+    name_kn: "ಮಸಾಲೆ ಪದಾರ್ಥಗಳು ಮತ್ತು ಒಗ್ಗರಣೆ ಮಿಶ್ರಣ"
+    example_food_products: ["Sambar powder", "Rasam powder", "Turmeric powder", "Chilli powder", "Garam masala"]
+    relevant_additive_permissions: ["Whole/single spices (12.2.1 / Reg 2.9) forbid added colours/preservatives; consolidated Appendix A Version 3 (01.08.2025) lists INS 551 in GMP Table (Annex Sr. 68 excludes Herbs, EXCLUDING SPICES) with NO numeric 10k/15k row in Table 12 12.2.1 (retain needs_review against vertical Reg 2.9)."]
+    applicable_standards: "FSS (Food Products Standards & Food Additives) Reg 2011, Regulation 2.9 (Spices & Condiments — Reg 2.9.19 Curry Powder, Reg 2.9.20 Mixed Masala)"
+    proprietary_food_risk_note: "Standardized masala blends meeting Reg 2.9 standards are non-proprietary; novel fortified mixes require proprietary review."
+    requires_human_confirmation: false
+    verification_status: "source_reviewed_expert_review_required"
+    last_reviewed_date: "2026-12-15"
+
+  - aaharsetu_internal_category: "bakery"
+    category_number: "07.0"
+    official_category_name: "Bakery wares"
+    subcategory: "07.1 Bread and ordinary bakery wares / 07.2 Fine bakery wares"
+    name_kn: "ಬೇಕರಿ ಉತ್ಪನ್ನಗಳು (ಬ್ರೆಡ್, ಬಿಸ್ಕೆಟ್, ಕೇಕ್)"
+    example_food_products: ["Millet biscuits", "Ragi cookies", "Dry rusks", "Khara bun"]
+    relevant_additive_permissions: ["INS 500(ii) (raising agent)", "INS 202 (verify 07.x cap)", "INS 322 (GMP)", "INS 300"]
+    applicable_standards: "FSS (Food Products Standards & Food Additives) Reg 2011 Reg 2.4 & Labelling Bread Gazette 11 Oct 2022"
+    proprietary_food_risk_note: "Check bread specialty-ingredient % rules under Oct 2022 Gazette."
+    requires_human_confirmation: true
+    verification_status: "source_reviewed_expert_review_required"
+    last_reviewed_date: "2026-12-15"
+
+  - aaharsetu_internal_category: "snacks"
+    category_number: "15.0"
+    official_category_name: "Ready-to-eat savouries (confirm vs Category 18.2 Indian Snacks & Savouries)"
+    subcategory: "15.1 Snacks - potato, cereal, flour or starch based / 15.2 Processed nuts / 18.2 Traditional snacks"
+    name_kn: "ತಿಂಡಿ ಪದಾರ್ಥಗಳು (ಚಕ್ಕುಲಿ, ಕೋಡುಬಳೆ, ನಿಪ್ಪಟ್ಟು, ಮಿಕ್ಸ್‌ಚರ್)"
+    example_food_products: ["Chakli", "Nippattu", "Kodubale", "Kara Sev", "Roasted spiced groundnuts"]
+    relevant_additive_permissions: ["INS 500(ii)", "INS 330", "INS 322 (GMP in 15.0)"]
+    applicable_standards: "FSS (Food Products Standards & Food Additives) Reg 2011 Appendix A Cat 15.0 & Sec 16(5) Order Cat 18.2"
+    proprietary_food_risk_note: "Traditional Karnataka snacks not fitting 15.1/15.2 can opt into Category 18.2 (Indian Snacks & Savouries) instead of Proprietary Food."
+    requires_human_confirmation: true
+    verification_status: "needs_review"
+    last_reviewed_date: "2026-12-15"
+
+  - aaharsetu_internal_category: "pickles_condiments"
+    category_number: "04.2.2.6"
+    official_category_name: "Vegetable pulps, purees, pastes and pickles (fruit pickles e.g. mango/lemon -> 04.1.2.6 / Reg 2.3.42)"
+    subcategory: "04.2.2.6 Vegetable pickles / 04.1.2.6 Fruit chutneys & pickles (verify base fruit vs vegetable)"
+    name_kn: "ಉಪ್ಪಿನಕಾಯಿ ಮತ್ತು ಹಣ್ಣು/ತರಕಾರಿ ತೊಕ್ಕು"
+    example_food_products: ["Mango pickle (Mavinakayi uppinakayi -> check 04.1.2.6)", "Lemon pickle", "Gongura / tomato thokku"]
+    relevant_additive_permissions: ["INS 211 (verify Appendix A cap)", "INS 202 (verify cap)", "INS 330 (GMP)", "INS 223 (verify residual SO2)"]
+    applicable_standards: "FSS (Food Products Standards & Food Additives) Reg 2011 Regulation 2.3.42 (Pickles) & Reg 2.3 (Fruit/Vegetable Chutney)"
+    proprietary_food_risk_note: "Wet Mango Chutney & Fruit Pickles have distinct vertical standards under Reg 2.3 (unlike dry chutney pudi)."
+    requires_human_confirmation: true
+    verification_status: "needs_review"
+    last_reviewed_date: "2026-12-15"
+
+  - aaharsetu_internal_category: "papad_cereal_mixes"
+    category_number: "06.6"
+    official_category_name: "Cereal and cereal products (Batters / Papad / Happala / Sandige)"
+    subcategory: "06.6 Batters / 06.7 Cereal crisps & papads (verify FoSCoS FCS tree)"
+    name_kn: "ಹಪ್ಪಳ, ಸಂಡಿಗೆ ಮತ್ತು ಹಿಟ್ಟಿನ ಮಿಶ್ರಣ"
+    example_food_products: ["Urad papad (Happala)", "Ragi papad", "Rice sandige", "Instant dosa mix"]
+    relevant_additive_permissions: ["INS 500(ii) / papad khar (verify Reg 2.4 alkalinity rules)", "INS 414"]
+    applicable_standards: "FSS (Food Products Standards & Food Additives) Reg 2011 Regulation 2.4 (Cereals)"
+    proprietary_food_risk_note: "Traditional fermented wet batters vs dry cereal papads select distinct FoSCoS sub-codes."
+    requires_human_confirmation: true
+    verification_status: "needs_review"
+    last_reviewed_date: "2026-12-15"
+
+  - aaharsetu_internal_category: "traditional_sweets"
+    category_number: "18.1"
+    official_category_name: "Indian Sweets (Section 16(5) Order: Khoa/Chhana, Cereal/Pulse flour, Nut & Confection sweets)"
+    subcategory: "18.1 Indian Sweets (Mysore Pak, Laddoo, Chikki, Holige mixes)"
+    name_kn: "ಭಾರತೀಯ ಸಿಹಿತಿಂಡಿಗಳು (ಚಿಕ್ಕಿ, ಲಡ್ಡು, ಹೋಳಿಗೆ)"
+    example_food_products: ["Groundnut chikki", "Besan laddu", "Dry coconut burfi", "Sesame-jaggery ellunde"]
+    relevant_additive_permissions: ["Milk fat/ghee purity rules; Chikki nut/sesame allergen declarations Reg 5(14)"]
+    applicable_standards: "FSSAI Section 16(5) Order (Food Product Category 18.1 Indian Sweets)"
+    proprietary_food_risk_note: "Eligible for General Manufacturing (State/Registration) under Category 18.1 without mandatory Proprietary Food filing; check >500 L/day Form B dairy threshold if handling liquid milk."
+    requires_human_confirmation: true
+    verification_status: "source_reviewed_expert_review_required"
+    last_reviewed_date: "2026-12-15"
+
+  - aaharsetu_internal_category: "proprietary_food"
+    category_number: "proprietary_food_reg_2_12"
+    official_category_name: "Proprietary Food (Non-standardized food — Reg 2.12; Central License mandatory; Note: FoSCoS Cat 99 is 'Substances added to food')"
+    subcategory: "Regulated under Nearest Standardized Food Category (FCS 01-16) additive rules + Reg 2.12 Proprietary Food (distinct from FoSCoS Cat 99 Substances added to food)"
+    name_kn: "ಪ್ರೊಪ್ರೈಟರಿ ಆಹಾರ (ವಿಶಿಷ್ಟ/ಅಮಾನಕ ಆಹಾರ)"
+    example_food_products: ["Novel fortified protein mix", "Custom fusion health bar not under Reg 2.x"]
+    relevant_additive_permissions: ["Only additives permitted in nearest standardized Food Category under Appendix A; ingredients limited to standardized/permitted ingredients or IFCT 2017 entries per Reg 2.12.1(2)."]
+    applicable_standards: "FSS (Food Products Standards & Food Additives) Reg 2011 Regulation 2.12 & FoSCoS Guidance Document Sec 5.2 / Compiled FPC (Cat 99 = Substances added to food per Order 28.05.2020)"
+    proprietary_food_risk_note: "Triggers FSSAI Central License (Rs 7,500/year) regardless of turnover. Cannot be used for mere deviation from a standardized product's quality parameters."
+    requires_human_confirmation: true
+    verification_status: "source_reviewed_expert_review_required"
+    last_reviewed_date: "2026-12-15"
