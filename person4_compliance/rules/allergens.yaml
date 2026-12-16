@@ -4,6 +4,17 @@
 # An item absent from this map is UNKNOWN and blocks final label approval.
 # Verification status: source_reviewed_expert_review_required unless marked needs_review.
 aliases:
+  peanuts: groundnut
+  groundnuts: groundnut
+  roasted peanuts: groundnut
+  roasted split gram: roasted gram
+  roasted chana dal: roasted gram
+  split roasted gram: roasted gram
+  dry red chilli: dried red chilli
+  dry red chillies: dried red chilli
+  dried red chillies: dried red chilli
+  dry red chili: dried red chilli
+  peanut oil: groundnut oil
   asafoetida (compounded hing): hing
   compounded hing: hing
   inghu: hing
@@ -243,6 +254,10 @@ aliases:
   ನೀರುಳ್ಳಿ: onion
 
 ambiguous_aliases:
+  garam masala:
+    possible_matches: [garam masala]
+    reason: "Bought garam masala is a mix; check the packet's ingredient list for mustard, nuts or wheat."
+    reason_kn: "ಗರಂ ಮಸಾಲಾ ಪ್ಯಾಕೆಟ್‌ನಲ್ಲಿರುವ ಎಲ್ಲಾ ಪದಾರ್ಥಗಳನ್ನು ಪರಿಶೀಲಿಸಿ."
   kadale:
     possible_matches: [chana dal, groundnut]
     reason: "Kannada 'kadale' (ಕಡಲೆ) may refer to Bengal gram/chana OR groundnut/peanut (PEANUT ALLERGEN). Clarify kadale bele vs kadalekayi."

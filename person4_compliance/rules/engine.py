@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import date
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 import yaml
@@ -9,6 +10,7 @@ import yaml
 BASE = Path(__file__).resolve().parent
 
 
+@lru_cache(maxsize=None)  # read each rule pack once, not on every check
 def _load_yaml(path: Path) -> dict:
     with path.open("r", encoding="utf-8") as f:
         return yaml.safe_load(f) or {}

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import csv
 from datetime import date
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 import yaml
@@ -83,6 +84,7 @@ _UniqueKeySafeLoader.add_constructor(
 )
 
 
+@lru_cache(maxsize=None)  # read each file once, not on every lookup
 def load_yaml_strict(path: Path) -> dict[str, Any]:
     with path.open("r", encoding="utf-8") as handle:
         data = yaml.load(handle, Loader=_UniqueKeySafeLoader)
